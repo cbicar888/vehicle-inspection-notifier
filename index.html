@@ -7,148 +7,200 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-/* Layout: 單欄工作台。頂部固定列(標題、搜尋、分頁),下方依分頁顯示待辦清單、總表、匯入、範本。
-   配色取自台灣公路指標:路牌綠為主色,警示用琥珀與紅。 */
+/* Layout: 頂部綠色橫幅(標題、字體大小、日期選擇、搜尋) → 固定分頁列 → 內容。
+   字級全部用 rem,根字級由「A− A＋」控制,預設 20px(給需要大字的使用者)。
+   配色:鮮綠為主色,四間公司各一個飽和色;逾期紅、快到期琥珀、一般綠/藍。 */
 :root{
-  --bg:#f1f4f1; --surface:#ffffff; --ink:#172019; --muted:#5b695f; --line:#d8dfd9;
-  --accent:#0a6b43; --accent-ink:#ffffff; --accent-soft:#e1f1e8;
-  --warn:#8a5a00; --warn-bg:#fcf0d2; --bad:#a82a22; --bad-bg:#fde7e4;
-  --ok:#1f6b3f; --ok-bg:#dff1e5; --idle:#4a5a50; --idle-bg:#e8ede9;
-  --c1:#2f6fb0; --c2:#b0562f; --c3:#a8861b; --c4:#7a3fa0; --c0:#6b7a70;
+  --bg:#e9f5ee; --surface:#ffffff; --ink:#0f2a1d; --muted:#45624f; --line:#c3dccd;
+  --accent:#0a8a54; --accent-dark:#07683f; --accent-ink:#ffffff; --accent-soft:#d3f2e2;
+  --band1:#0a8a54; --band2:#19b56d;
+  --warn:#7a4a00; --warn-bg:#ffe9a8; --warn-soft:#fff3cf; --warn-solid:#ffc02e; --warn-solid-ink:#3a2500;
+  --bad:#c0261d; --bad-bg:#ffdcd7; --bad-solid:#d3281e; --bad-solid-ink:#ffffff;
+  --ok:#0b7a48; --ok-bg:#d3f3e1; --ok-solid:#0a8a54; --ok-solid-ink:#ffffff;
+  --info:#134d9e; --info-bg:#dce9fb;
+  --idle:#41564b; --idle-bg:#e4eee8;
+  --c1:#1b6fdc; --c2:#e55a00; --c3:#c28600; --c4:#8c3fd8; --c0:#5f7468;
   --font:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0f1511; --surface:#17201a; --ink:#e7eee9; --muted:#9aaa9f; --line:#2a372e;
-  --accent:#46c488; --accent-ink:#06180f; --accent-soft:#17382a;
-  --warn:#f0c15a; --warn-bg:#3a2e10; --bad:#ff8f86; --bad-bg:#44201d;
-  --ok:#6fd49a; --ok-bg:#183a27; --idle:#aab9ae; --idle-bg:#222e26;
-  --c1:#6fa8e6; --c2:#e58d62; --c3:#dcbc4a; --c4:#c08be0; --c0:#8fa095; color-scheme:dark}}
+  --bg:#0e1612; --surface:#17231c; --ink:#e9f2ec; --muted:#9db4a5; --line:#2b3d32;
+  --accent:#3fd18a; --accent-dark:#2fb574; --accent-ink:#052214; --accent-soft:#17402c;
+  --band1:#0b6b42; --band2:#118a57;
+  --warn:#ffd36b; --warn-bg:#4a3a0f; --warn-soft:#352a0d; --warn-solid:#ffc02e; --warn-solid-ink:#2b1c00;
+  --bad:#ff8c82; --bad-bg:#4a211e; --bad-solid:#ff7a70; --bad-solid-ink:#2b0a07;
+  --ok:#6fe0a2; --ok-bg:#183d29; --ok-solid:#4fd08b; --ok-solid-ink:#06180f;
+  --info:#8dbcff; --info-bg:#1a2f4d;
+  --idle:#b0c2b6; --idle-bg:#223028;
+  --c1:#5aa2ff; --c2:#ff8a4a; --c3:#f2c94c; --c4:#c58bff; --c0:#8fa095; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0f1511; --surface:#17201a; --ink:#e7eee9; --muted:#9aaa9f; --line:#2a372e;
-  --accent:#46c488; --accent-ink:#06180f; --accent-soft:#17382a;
-  --warn:#f0c15a; --warn-bg:#3a2e10; --bad:#ff8f86; --bad-bg:#44201d;
-  --ok:#6fd49a; --ok-bg:#183a27; --idle:#aab9ae; --idle-bg:#222e26;
-  --c1:#6fa8e6; --c2:#e58d62; --c3:#dcbc4a; --c4:#c08be0; --c0:#8fa095; color-scheme:dark}
+  --bg:#0e1612; --surface:#17231c; --ink:#e9f2ec; --muted:#9db4a5; --line:#2b3d32;
+  --accent:#3fd18a; --accent-dark:#2fb574; --accent-ink:#052214; --accent-soft:#17402c;
+  --band1:#0b6b42; --band2:#118a57;
+  --warn:#ffd36b; --warn-bg:#4a3a0f; --warn-soft:#352a0d; --warn-solid:#ffc02e; --warn-solid-ink:#2b1c00;
+  --bad:#ff8c82; --bad-bg:#4a211e; --bad-solid:#ff7a70; --bad-solid-ink:#2b0a07;
+  --ok:#6fe0a2; --ok-bg:#183d29; --ok-solid:#4fd08b; --ok-solid-ink:#06180f;
+  --info:#8dbcff; --info-bg:#1a2f4d;
+  --idle:#b0c2b6; --idle-bg:#223028;
+  --c1:#5aa2ff; --c2:#ff8a4a; --c3:#f2c94c; --c4:#c58bff; --c0:#8fa095; color-scheme:dark}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;color-scheme:light}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;color-scheme:light;font-size:20px}
 :root[data-theme="dark"]{color-scheme:dark}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark}}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--font);
-  padding-block:0 calc(48px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1180px;margin:0 auto}
-header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:calc(14px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--line)}
-.head-row{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
-h1{font-size:20px;line-height:1.2;margin:0;font-weight:700;letter-spacing:.02em}
-.today-date{color:var(--muted);font-size:13px}
-.search{flex:1 1 280px;max-width:460px;min-width:0}
-.search input{width:100%;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);padding:0 12px;font:inherit}
-.tabs{display:flex;gap:2px;margin-top:12px}
-.tab{flex:1 1 0;min-width:0;border:0;background:none;color:var(--muted);font:inherit;font-weight:500;padding:10px 6px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
-.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
-.tab .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;line-height:20px}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tab .n{color:#2b0a07}}
-:root[data-theme="dark"] .tab .n{color:#2b0a07}
-main{padding-top:18px;display:flex;flex-direction:column;gap:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 var(--font);
+  padding-block:0 calc(3rem + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1400px;margin:0 auto}
+/* 橫幅 */
+header.top{margin-top:calc(.75rem + env(safe-area-inset-top,0px));padding:1rem 1.1rem 1.1rem;border-radius:1rem;
+  background:linear-gradient(135deg,var(--band1),var(--band2));color:#fff;display:flex;flex-direction:column;gap:.8rem;box-shadow:0 4px 14px rgba(10,138,84,.25)}
+.head-row{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;justify-content:space-between}
+h1{font-size:1.7rem;line-height:1.2;margin:0;font-weight:700;letter-spacing:.03em}
+.fs{display:flex;align-items:center;gap:.45rem;font-size:.9rem;font-weight:500}
+.fsb{height:2.4rem;min-width:3rem;border:0;border-radius:.55rem;background:rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:1rem;cursor:pointer}
+.fsb:hover{background:rgba(255,255,255,.34)}
+.date-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.dbtn{height:2.8rem;padding:0 1rem;border-radius:.6rem;border:0;background:rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:1rem;cursor:pointer;white-space:nowrap}
+.dbtn:hover{background:rgba(255,255,255,.34)}
+.dbtn.today{background:#fff;color:var(--accent-dark)}
+.dpick{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .7rem;background:var(--surface);color:var(--ink);border-radius:.6rem;padding:.25rem .5rem .25rem .9rem;min-height:2.8rem}
+.dpick .dlabel{font-size:.85rem;color:var(--muted)}
+#todayDate{font-weight:700;font-size:1.15rem}
+.dpick input[type=date]{height:2.3rem;border:2px solid var(--line);border-radius:.45rem;background:var(--bg);color:var(--ink);font:inherit;font-size:1rem;padding:0 .4rem;cursor:pointer}
+.view-note{background:var(--warn-solid);color:var(--warn-solid-ink);padding:.5rem .8rem;border-radius:.55rem;font-weight:700;font-size:.95rem}
+.search input{width:100%;height:3rem;border:0;border-radius:.6rem;background:var(--surface);color:var(--ink);padding:0 1rem;font:inherit;font-size:1.05rem}
+.search input::placeholder{color:var(--muted)}
+/* 分頁 */
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:.4rem;margin-top:.8rem;padding:.5rem 0 .5rem;padding-top:calc(.5rem + env(safe-area-inset-top,0px));background:var(--bg)}
+.tab{flex:1 1 0;min-width:0;border:2px solid var(--line);border-radius:.7rem;background:var(--surface);color:var(--muted);font:inherit;font-weight:700;font-size:1.05rem;padding:.6rem .3rem;cursor:pointer;white-space:nowrap}
+.tab:hover{border-color:var(--accent)}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tab .n{display:inline-block;min-width:1.5rem;padding:0 .4rem;margin-left:.35rem;border-radius:1rem;background:var(--bad-solid);color:var(--bad-solid-ink);font-size:.9rem;line-height:1.5rem}
+main{padding-top:.6rem;display:flex;flex-direction:column;gap:1.1rem}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500}
+:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.7rem;padding:0 1.1rem;border-radius:.6rem;border:2px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700;font-size:1rem;white-space:nowrap}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.btn.danger{color:var(--bad)}
-.btn.small{height:30px;padding:0 10px;font-size:13px}
+.btn.primary:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+.btn.danger{color:var(--bad);border-color:var(--bad-bg)}
+.btn.small{min-height:2.4rem;padding:0 .8rem;font-size:.92rem}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
-.notice{padding:10px 14px;border-radius:6px;background:var(--warn-bg);color:var(--warn);font-size:13px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:5px 13px;cursor:pointer;font-weight:500;display:inline-flex;gap:6px;align-items:center}
-.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.chip .cnt{font-family:var(--mono);font-size:12px;opacity:.85}
-.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
-.summary{display:flex;flex-wrap:wrap;gap:10px}
-.stat{flex:1 1 150px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
-.stat b{display:block;font-size:24px;line-height:1.2;font-family:var(--mono)}
-.stat span{color:var(--muted);font-size:13px}
+.notice{padding:.8rem 1rem;border-radius:.6rem;background:var(--ok-bg);color:var(--ok);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{--co:var(--accent);border:2px solid var(--line);background:var(--surface);border-radius:2rem;padding:.35rem 1rem;min-height:2.7rem;cursor:pointer;font-weight:700;font-size:1rem;display:inline-flex;gap:.45rem;align-items:center}
+.chip:hover{border-color:var(--co)}
+.chip[aria-pressed="true"]{border-color:var(--co);background:var(--surface);background:color-mix(in srgb,var(--co) 20%,var(--surface));box-shadow:inset 0 0 0 1px var(--co)}
+.chip .cnt{font-family:var(--mono);font-size:.9rem;background:var(--idle-bg);border-radius:1rem;padding:0 .5rem}
+.dot{width:.75rem;height:.75rem;border-radius:50%;display:inline-block;flex:none}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+.stat{background:var(--surface);border:1px solid var(--line);border-top:.35rem solid var(--accent);border-radius:.8rem;padding:.6rem 1rem}
+.stat b{display:block;font-size:2.2rem;line-height:1.2;font-family:var(--mono)}
+.stat span{color:var(--muted);font-size:.95rem}
+.stat.bad{border-top-color:var(--bad-solid)}
 .stat.bad b{color:var(--bad)}
+.stat.ok{border-top-color:var(--ok-solid)}
 .stat.ok b{color:var(--ok)}
-h2{font-size:15px;margin:0;display:flex;align-items:center;gap:8px}
-.group{display:flex;flex-direction:column;gap:8px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:8px}
-.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;padding:12px 14px;align-items:start}
+h2{font-size:1.2rem;margin:0;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.group{display:flex;flex-direction:column;gap:.5rem}
+.gh{--co:var(--c0);display:flex;align-items:center;gap:.6rem;padding:.5rem 1rem;border-radius:.7rem;border-left:.5rem solid var(--co);background:var(--surface);background:color-mix(in srgb,var(--co) 14%,var(--surface));font-size:1.2rem;font-weight:700}
+.gh .meta{font-weight:500}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:.8rem;overflow:hidden}
+.task{--st:var(--accent);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.5rem 1rem;padding:.9rem 1rem;align-items:start;border-left:.45rem solid var(--st)}
+.task.st-over{--st:var(--bad-solid)}
+.task.st-soon{--st:var(--warn-solid)}
 .task+.task{border-top:1px solid var(--line)}
-.task .main{min-width:0;display:flex;flex-direction:column;gap:6px}
-.line{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
-.plate{font-family:var(--mono);font-weight:600;font-size:14px;border:1.5px solid var(--ink);border-radius:4px;padding:0 7px;background:var(--surface);letter-spacing:.02em;white-space:nowrap}
-.name{font-weight:700;font-size:15px}
-.meta{color:var(--muted);font-size:13px}
+.task .main{min-width:0;display:flex;flex-direction:column;gap:.35rem}
+.line{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:center}
+.plate{font-family:var(--mono);font-weight:600;font-size:1.1rem;border:2px solid var(--ink);border-radius:.4rem;padding:0 .5rem;background:var(--surface);letter-spacing:.02em;white-space:nowrap}
+.name{font-weight:700;font-size:1.25rem}
+.name.noname{color:var(--muted);font-weight:500;font-size:1.05rem}
+.meta{color:var(--muted);font-size:.92rem}
 .meta b{font-family:var(--mono);font-weight:500;color:var(--ink)}
-.pill{display:inline-block;border-radius:4px;padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap}
-.pill.bad{background:var(--bad-bg);color:var(--bad)}
-.pill.warn{background:var(--warn-bg);color:var(--warn)}
-.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill{display:inline-block;border-radius:.4rem;padding:.05rem .6rem;font-size:.88rem;font-weight:700;white-space:nowrap}
+.pill.bad{background:var(--bad-solid);color:var(--bad-solid-ink)}
+.pill.warn{background:var(--warn-solid);color:var(--warn-solid-ink)}
+.pill.ok{background:var(--ok-solid);color:var(--ok-solid-ink)}
+.pill.info{background:var(--info-bg);color:var(--info)}
 .pill.idle{background:var(--idle-bg);color:var(--idle)}
-.chk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
-.chk input{width:18px;height:18px;accent-color:var(--accent);margin:0;cursor:pointer}
-.notify-box{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);padding-top:2px;cursor:pointer}
-.notify-box input{width:24px;height:24px;accent-color:var(--accent);margin:0;cursor:pointer}
-.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
-table{border-collapse:collapse;width:100%;min-width:1040px}
-th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
-th{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em;background:var(--bg);position:sticky;top:0}
+.toggles{margin-top:.15rem}
+.chk{display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;white-space:nowrap;border:2px solid var(--line);border-radius:.6rem;padding:.3rem .8rem;min-height:2.6rem;font-weight:500}
+.chk input{width:1.4rem;height:1.4rem;accent-color:var(--accent);margin:0;cursor:pointer}
+.chk.need{border-color:var(--warn-solid);background:var(--warn-soft)}
+.notify-box{display:flex;flex-direction:column;align-items:center;gap:.15rem;font-size:.9rem;font-weight:700;color:var(--muted);padding-top:.1rem;cursor:pointer}
+.notify-box input{width:2rem;height:2rem;accent-color:var(--accent);margin:0;cursor:pointer}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:.8rem;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:60rem}
+th,td{padding:.6rem .7rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.88rem;color:var(--muted);font-weight:700;background:var(--bg);position:sticky;top:0}
 tr:last-child td{border-bottom:0}
-td input[type=text]{height:32px;border:1px solid transparent;border-radius:4px;background:transparent;padding:0 6px;width:100%}
+td input[type=text]{height:2.5rem;border:2px solid transparent;border-radius:.4rem;background:transparent;padding:0 .4rem;width:100%;font-size:1rem}
 td input[type=text]:hover{border-color:var(--line)}
 td input[type=text]:focus{border-color:var(--accent);background:var(--surface)}
-td .driver{width:96px}td .roc{width:92px;font-family:var(--mono)}
+td .driver{width:8rem}td .roc{width:8rem;font-family:var(--mono)}
 td.c{text-align:center}
+td input[type=checkbox]{width:1.5rem;height:1.5rem;accent-color:var(--accent)}
 .mono{font-family:var(--mono)}
-.empty{padding:34px 18px;text-align:center;color:var(--muted)}
-.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
-.drop{border:2px dashed var(--line);border-radius:8px;padding:30px 16px;text-align:center;background:var(--surface);cursor:pointer}
-.drop.over{border-color:var(--accent);background:var(--accent-soft)}
-.drop b{font-size:16px}
-.file{padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.empty{padding:2.2rem 1.2rem;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:1.25rem;margin-bottom:.3rem}
+.drop{border:3px dashed var(--accent);border-radius:.9rem;padding:2rem 1rem;text-align:center;background:var(--accent-soft);cursor:pointer}
+.drop.over{background:var(--surface);border-style:solid}
+.drop b{font-size:1.3rem}
+.file{padding:.9rem 1rem;display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center}
 .file+.file{border-top:1px solid var(--line)}
-.file .fname{flex:1 1 220px;min-width:0;overflow-wrap:anywhere;font-weight:500}
-select{height:34px;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:0 8px}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:14px;align-items:end}
-.form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
-.form input[type=text],.form select{height:36px;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:0 10px;color:var(--ink);font-size:14px;width:100%}
-textarea{width:100%;min-height:210px;border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:10px 12px;line-height:1.7;resize:vertical}
-.hint{color:var(--muted);font-size:13px}
-.hint code{font-family:var(--mono);background:var(--idle-bg);padding:0 5px;border-radius:3px;font-size:12px}
-.modal-bg{position:fixed;inset:0;background:rgba(10,18,13,.55);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
-.modal{background:var(--surface);border-radius:10px;width:min(560px,100%);max-height:90vh;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line)}
-.modal .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:6px;z-index:30;font-size:13px;max-width:90vw}
-.search input{font-size:16px}
-@media (max-width:560px){.task{grid-template-columns:auto minmax(0,1fr)}.task .act{grid-column:1/-1}
-  .tab{font-size:13px;padding:10px 2px}.stat{flex:1 1 90px;padding:8px 10px}.stat b{font-size:20px}
-  .btn.small{height:36px}.chk input{width:20px;height:20px}}
-/* 手機:總表改成卡片,每列一張 */
-@media (max-width:720px){
+.file .fname{flex:1 1 16rem;min-width:0;overflow-wrap:anywhere;font-weight:700}
+select{height:2.6rem;border:2px solid var(--line);border-radius:.55rem;background:var(--surface);padding:0 .6rem;font-size:1rem}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.8rem;padding:1rem;align-items:end}
+.form label{display:flex;flex-direction:column;gap:.25rem;font-size:.9rem;color:var(--muted);font-weight:500}
+.form input[type=text],.form select{height:2.7rem;border:2px solid var(--line);border-radius:.55rem;background:var(--surface);padding:0 .7rem;color:var(--ink);font-size:1rem;width:100%}
+textarea{width:100%;min-height:11rem;border:2px solid var(--line);border-radius:.6rem;background:var(--surface);padding:.7rem .9rem;line-height:1.7;resize:vertical;font-size:1rem}
+.hint{color:var(--muted);font-size:.92rem}
+.hint code{font-family:var(--mono);background:var(--idle-bg);padding:0 .35rem;border-radius:.25rem;font-size:.85rem}
+.tag{display:inline-block;border-radius:.4rem;padding:0 .5rem;font-size:.85rem;font-weight:700;background:var(--info-bg);color:var(--info)}
+.tag.int{background:var(--warn-bg);color:var(--warn)}
+.modal-bg{position:fixed;inset:0;background:rgba(10,18,13,.6);z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--surface);border-radius:.9rem;width:min(38rem,100%);max-height:92vh;overflow:auto;padding:1.2rem;display:flex;flex-direction:column;gap:.8rem;border:1px solid var(--line)}
+.modal .row{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:flex-end}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:.7rem 1.2rem;border-radius:.6rem;z-index:30;font-size:1rem;max-width:90vw}
+@media (max-width:640px){
+  .task{grid-template-columns:auto minmax(0,1fr)}.task .act{grid-column:1/-1}.task .act .btn{width:100%}
+  .tab{font-size:.95rem;padding:.55rem .1rem}.summary{gap:.4rem}.stat{padding:.5rem .6rem}.stat b{font-size:1.7rem}.stat span{font-size:.82rem}
+  h1{font-size:1.45rem}.dbtn{flex:1 1 auto}.dpick{flex:1 1 100%}}
+/* 窄螢幕/平板:總表改成卡片,每台車一張 */
+@media (max-width:1100px){
   .tablebox{border:0;background:none;overflow:visible}
   table,thead,tbody,tr,td{display:block;min-width:0;width:100%}
   thead{display:none}
-  tr{background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-bottom:10px;padding:6px 12px}
-  td{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px dashed var(--line);padding:7px 0;white-space:normal;text-align:right}
-  td:last-child{border-bottom:0;justify-content:flex-end}
-  td::before{content:attr(data-label);color:var(--muted);font-size:12px;flex:none;text-align:left}
+  tr{background:var(--surface);border:1px solid var(--line);border-radius:.8rem;margin-bottom:.7rem;padding:.4rem 1rem}
+  td{display:flex;justify-content:space-between;align-items:center;gap:.8rem;border-bottom:1px dashed var(--line);padding:.55rem 0;text-align:right}
+  td:last-child{border-bottom:0;justify-content:flex-end;gap:.5rem}
+  td::before{content:attr(data-label);color:var(--muted);font-size:.88rem;flex:none;text-align:left}
   td.c{text-align:right}
-  td .driver,td .roc{width:130px;text-align:right;border-color:var(--line);font-size:16px}
+  td .driver,td .roc{width:9rem;text-align:right;border-color:var(--line)}
 }
-@media (prefers-reduced-motion:no-preference){.btn,.chip{transition:border-color .15s,background .15s}}
+@media (prefers-reduced-motion:no-preference){.btn,.chip,.tab,.dbtn{transition:border-color .15s,background .15s}}
 </style>
-
 </head>
 <body>
 <div class="wrap">
 <header class="top">
   <div class="head-row">
-    <div><h1>驗車通知中心</h1><div class="today-date" id="todayDate"></div></div>
-    <div class="search"><input id="q" type="search" placeholder="輸入駕駛姓名或車牌號碼查詢" autocomplete="off" aria-label="查詢駕駛姓名或車牌號碼"></div>
+    <h1>驗車通知中心</h1>
+    <div class="fs" role="group" aria-label="字體大小"><span>字體大小</span>
+      <button class="fsb" data-act="fsdown" aria-label="縮小字體">A−</button>
+      <button class="fsb" data-act="fsup" aria-label="放大字體">A＋</button></div>
   </div>
-  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <div class="date-bar">
+    <button class="dbtn" data-act="dprev" aria-label="前一天">◀ 前一天</button>
+    <div class="dpick"><span class="dlabel" id="dateLabel">今天</span><span id="todayDate"></span>
+      <input type="date" id="viewDate" data-act="vdate" aria-label="選擇要查看的日期"></div>
+    <button class="dbtn" data-act="dnext" aria-label="後一天">後一天 ▶</button>
+    <button class="dbtn today" data-act="dtoday" id="todayBtn" hidden>回到今天</button>
+  </div>
+  <div class="view-note" id="viewNote" hidden>目前看的不是今天，是在預覽那一天的待辦。這時勾選「已通知」，會記錄成那一天。</div>
+  <div class="search"><input id="q" type="search" placeholder="輸入駕駛姓名或車牌號碼查詢" autocomplete="off" aria-label="查詢駕駛姓名或車牌號碼"></div>
 </header>
+<nav class="tabs" role="tablist" id="tabs"></nav>
 <main id="main"></main>
 </div>
 <div id="modalRoot"></div>
@@ -180,14 +232,27 @@ const dim=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
 function validIso(y,m,d){return m>=1&&m<=12&&d>=1&&d<=dim(y,m)}
 function parseDate(v){
   if(v==null||v==="")return "";
-  if(typeof v==="number"){ if(v>20000){const d=new Date(Math.round((v-25569)*864e5));return mkIso(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate())} return ""}
-  const m=String(v).trim().match(/(\d{2,4})\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/);
+  if(v instanceof Date&&!isNaN(v))return mkIso(v.getFullYear(),v.getMonth()+1,v.getDate());
+  if(typeof v==="number"){
+    if(v>20000&&v<1e6){const d=new Date(Math.round((v-25569)*864e5));return mkIso(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate())}
+    v=String(Math.round(v));
+  }
+  const s=String(v).trim();
+  let m=s.match(/(\d{2,4})\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/);
+  if(!m){ // 純數字:1161207(民國7碼)、991207(民國6碼)、20271207(西元8碼)
+    const c=s.match(/^(\d{6,8})$/);
+    if(c){const t=c[1];
+      if(t.length===8)m=[0,t.slice(0,4),t.slice(4,6),t.slice(6,8)];
+      else if(t.length===7)m=[0,t.slice(0,3),t.slice(3,5),t.slice(5,7)];
+      else m=[0,t.slice(0,2),t.slice(2,4),t.slice(4,6)];}
+  }
   if(!m)return "";
   let y=+m[1];const mo=+m[2],d=+m[3];
   if(y<1911)y+=1911;
   return validIso(y,mo,d)?mkIso(y,mo,d):"";
 }
 const toRoc=iso=>iso?(+iso.slice(0,4)-1911)+"/"+(+iso.slice(5,7))+"/"+(+iso.slice(8,10)):"";
+const rocLong=iso=>"民國"+(+iso.slice(0,4)-1911)+"年"+(+iso.slice(5,7))+"月"+(+iso.slice(8,10))+"日";
 const ut=iso=>Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10));
 const diff=(a,b)=>Math.round((ut(b)-ut(a))/864e5);
 function addDays(iso,n){const d=new Date(ut(iso)+n*864e5);return mkIso(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate())}
@@ -197,11 +262,11 @@ function addMonths(iso,n){
   return mkIso(y,m,Math.min(d,dim(y,m)));
 }
 function localToday(){const d=new Date();return mkIso(d.getFullYear(),d.getMonth()+1,d.getDate())}
-let TODAY=localToday();
+let TODAY=localToday(); // 目前「檢視日期」,沒特別選就是真正的今天
 
 /* ---------- 狀態 ---------- */
 const S={tab:"today",co:"all",q:"",vehicles:new Map(),tpl:DEFAULT_TPL,tplDraft:null,mode:"wait",
-  staged:[],modal:null,delArm:null,importMsg:""};
+  staged:[],modal:null,delArm:null,importMsg:"",viewDate:null,soonOpen:false};
 try{const t=localStorage.getItem("vi_tab"),c=localStorage.getItem("vi_co");
   if(t&&TABS.some(x=>x[0]===t))S.tab=t; if(c)S.co=c;}catch(e){}
 let db=null,pendingRender=false;
@@ -209,6 +274,13 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const normKey=s=>String(s||"").toUpperCase().replace(/[\s\-]/g,"");
 const LOCAL_KEY="vi_local_v1";
+
+/* ---------- 字體大小 ---------- */
+let FS=20;
+try{const s=+localStorage.getItem("vi_fs");FS=s>=14&&s<=30?s:(window.innerWidth<600?18:20)}catch(e){}
+function applyFs(){document.documentElement.style.fontSize=FS+"px"}
+function setFs(n){FS=Math.max(14,Math.min(30,n));applyFs();try{localStorage.setItem("vi_fs",String(FS))}catch(e){}toast("字體大小 "+FS)}
+applyFs();
 
 /* ---------- 計算 ---------- */
 function calc(v){
@@ -228,7 +300,7 @@ function calc(v){
 function pill(c){
   if(c.phase==="done")return '<span class="pill ok">已驗車</span>';
   if(c.phase==="over")return '<span class="pill bad">逾期 '+c.overdue+' 天</span>';
-  if(c.phase==="in")return '<span class="pill '+(c.toEnd<=7?"warn":"idle")+'">驗車期間 · 剩 '+c.toEnd+' 天</span>';
+  if(c.phase==="in")return '<span class="pill '+(c.toEnd<=7?"warn":"info")+'">驗車期間 · 剩 '+c.toEnd+' 天</span>';
   return '<span class="pill idle">'+c.toStart+' 天後開放驗車</span>';
 }
 function buildMsg(v,tpl){
@@ -295,7 +367,7 @@ async function init(){
 function toast(msg){
   const el=document.createElement("div");el.className="toast";el.textContent=msg;
   const root=$("#toastRoot");root.replaceChildren(el);
-  setTimeout(()=>{if(el.parentNode)el.remove()},2600);
+  setTimeout(()=>{if(el.parentNode)el.remove()},2800);
 }
 function typing(){
   const a=document.activeElement;
@@ -304,9 +376,14 @@ function typing(){
 function render(){
   if(typing()){pendingRender=true;return}
   pendingRender=false;
-  const now=localToday();if(now!==TODAY)TODAY=now;
-  const d=new Date(),wd=WD[d.getDay()];
-  $("#todayDate").textContent="今天 民國"+toRoc(TODAY).replace("/","年").replace("/","月")+"日（週"+wd+"）";
+  const real=localToday();
+  if(S.viewDate&&S.viewDate===real)S.viewDate=null;
+  TODAY=S.viewDate||real;
+  $("#dateLabel").textContent=S.viewDate?"檢視日期":"今天";
+  $("#todayDate").textContent=rocLong(TODAY)+"（週"+WD[new Date(ut(TODAY)).getUTCDay()]+"）";
+  const vd=$("#viewDate");if(vd.value!==TODAY)vd.value=TODAY;
+  $("#viewNote").hidden=!S.viewDate;
+  $("#todayBtn").hidden=!S.viewDate;
   const all=[...S.vehicles.values()];
   const pendCount=all.filter(isPending).length;
   const tabs=$("#tabs");
@@ -332,34 +409,32 @@ function chipsHtml(list,countFn){
   const rows=["all",...cos,...extra];
   return '<div class="chips" role="group" aria-label="公司">'+rows.map(id=>{
     const n=list.filter(v=>id==="all"||v.company===id).filter(countFn||(()=>true)).length;
-    return '<button class="chip" data-act="co" data-id="'+esc(id)+'" aria-pressed="'+(S.co===id)+'">'+
+    return '<button class="chip" style="--co:'+(id==="all"?"var(--accent)":coColor(id))+'" data-act="co" data-id="'+esc(id)+'" aria-pressed="'+(S.co===id)+'">'+
       (id==="all"?"":'<span class="dot" style="background:'+coColor(id)+'"></span>')+esc(id==="all"?"全部公司":id)+'<span class="cnt">'+n+'</span></button>';
   }).join("")+'</div>';
 }
 function emptyAll(){
-  return '<div class="card empty"><b>還沒有車輛資料</b>到「匯入資料」上傳監理站下載的 xls 檔，就會自動產生待辦清單。<br><br><button class="btn primary" data-act="tab" data-id="import">前往匯入</button></div>';
+  return '<div class="card empty"><b>還沒有車輛資料</b>到「匯入資料」上傳監理站或公司內部的 Excel 檔，就會自動產生待辦清單。<br><br><button class="btn primary" data-act="tab" data-id="import">前往匯入</button></div>';
 }
 
-function taskRow(v,withDone){
+function taskRow(v){
   const c=calc(v);
   const key=c.roundKey;
   const done=!!(v.notified&&v.notified[key]);
-  const warn=[];
-  if(!v.insuredDone)warn.push('<span class="pill warn">待投保強制險</span>');
-  if(c.insExpired)warn.push('<span class="pill bad">強制險已過期</span>');
-  if(!v.driver)warn.push('<span class="pill idle">未填駕駛</span>');
-  return '<div class="task">'+
-    '<label class="notify-box"><input type="checkbox" data-act="notify" data-id="'+esc(v.plate)+'" data-key="'+key+'" '+(done?"checked":"")+' aria-label="已通知">已通知</label>'+
+  const st=c.phase==="over"?"over":(c.phase==="in"&&c.toEnd<=7)?"soon":"in";
+  const id=esc(v.plate);
+  return '<div class="task st-'+st+'">'+
+    '<label class="notify-box"><input type="checkbox" data-act="notify" data-id="'+id+'" data-key="'+key+'" '+(done?"checked":"")+' aria-label="已通知"><span>已通知</span></label>'+
     '<div class="main">'+
-      '<div class="line"><span class="plate">'+esc(v.plate)+'</span><span class="name">'+esc(v.driver||"（未填駕駛）")+'</span>'+
-      '<span class="meta"><span class="dot" style="background:'+coColor(v.company)+'"></span> '+esc(v.company||"未分類")+'</span>'+pill(c)+warn.join("")+'</div>'+
-      '<div class="meta">驗車日 <b>'+toRoc(v.inspectDate)+'</b> · 期間 <b>'+toRoc(c.start)+' ~ '+toRoc(c.end)+'</b> · 強制險到期 <b>'+(toRoc(v.insExpiry)||"—")+'</b>'+
-      (c.phase!=="over"?' · 第 '+c.round+' 次通知（應通知日 '+toRoc(c.roundKey)+'）':' · 逾期通知（應通知日 '+toRoc(c.roundKey)+'）')+'</div>'+
-      '<div class="line">'+
-        '<label class="chk"><input type="checkbox" data-act="ins" data-id="'+esc(v.plate)+'" '+(v.insuredDone?"checked":"")+'>已投保強制險</label>'+
-        '<label class="chk"><input type="checkbox" data-act="insp" data-id="'+esc(v.plate)+'">已驗車</label>'+
+      '<div class="line"><span class="plate">'+id+'</span><span class="name'+(v.driver?"":" noname")+'">'+esc(v.driver||"（未填駕駛）")+'</span>'+pill(c)+
+        (c.insExpired?'<span class="pill bad">強制險已過期</span>':"")+'</div>'+
+      '<div class="meta">驗車日 <b>'+toRoc(v.inspectDate)+'</b>　可驗期間 <b>'+toRoc(c.start)+' ~ '+toRoc(c.end)+'</b></div>'+
+      '<div class="meta">強制險到期 <b>'+(toRoc(v.insExpiry)||"—")+'</b>　'+(c.phase==="over"?"逾期通知":"第 "+c.round+" 次通知")+'</div>'+
+      '<div class="line toggles">'+
+        '<label class="chk'+(v.insuredDone?"":" need")+'"><input type="checkbox" data-act="ins" data-id="'+id+'" '+(v.insuredDone?"checked":"")+'>已投保強制險</label>'+
+        '<label class="chk"><input type="checkbox" data-act="insp" data-id="'+id+'" '+(v.inspected?"checked":"")+'>已驗車</label>'+
       '</div></div>'+
-    '<div class="act"><button class="btn small" data-act="msg" data-id="'+esc(v.plate)+'">通知訊息</button></div></div>';
+    '<div class="act"><button class="btn primary" data-act="msg" data-id="'+id+'">通知訊息</button></div></div>';
 }
 
 function renderToday(){
@@ -373,30 +448,32 @@ function renderToday(){
     const ra=x.phase==="over"?0:1,rb=y.phase==="over"?0:1;
     return ra-rb||x.toEnd-y.toEnd||a.plate.localeCompare(b.plate)};
   pend.sort(sortFn);
+  const day=S.viewDate?"當天":"今天";
   let h='<div class="summary">'+
-    '<div class="stat"><b>'+pend.length+'</b><span>今天還要通知</span></div>'+
-    '<div class="stat ok"><b>'+doneToday.length+'</b><span>今天已通知</span></div>'+
+    '<div class="stat"><b>'+pend.length+'</b><span>'+day+'還要通知</span></div>'+
+    '<div class="stat ok"><b>'+doneToday.length+'</b><span>'+day+'已通知</span></div>'+
     '<div class="stat bad"><b>'+over+'</b><span>其中已逾期</span></div></div>';
   h+=chipsHtml(all,isPending);
   if(pend.length){
-    h+='<div class="row-actions line"><button class="btn small" data-act="copylist">複製今日待通知名單</button><span class="hint">每 '+INTERVAL+' 天通知一次，從驗車日前一個月開始，驗車完成後自動停止。</span></div>';
+    h+='<div class="line"><button class="btn small" data-act="copylist">複製待通知名單</button><span class="hint">每 '+INTERVAL+' 天通知一次，驗車完成後自動停止</span></div>';
     const order=[...COMPANIES.map(c=>c.id),...new Set(pend.map(v=>v.company).filter(x=>x&&!COMPANIES.some(c=>c.id===x)))];
     if(pend.some(v=>!v.company))order.push("");
     order.forEach(co=>{
       const rows=pend.filter(v=>(v.company||"")===co);if(!rows.length)return;
-      h+='<section class="group"><h2><span class="dot" style="background:'+coColor(co)+'"></span>'+esc(co||"未分類")+'<span class="meta">'+rows.length+' 位</span></h2>'+
+      h+='<section class="group"><div class="gh" style="--co:'+coColor(co)+'">'+esc(co||"未分類")+'<span class="meta">'+rows.length+' 位</span></div>'+
         '<div class="card">'+rows.map(v=>taskRow(v)).join("")+'</div></section>';
     });
   }else{
-    h+='<div class="card empty"><b>今天沒有需要通知的司機</b>'+(doneToday.length?"今天的通知都完成了。":"目前沒有已進入驗車期間的車輛。")+'</div>';
+    h+='<div class="card empty"><b>'+day+'沒有需要通知的司機</b>'+(doneToday.length?day+"的通知都完成了。":"目前沒有已進入驗車期間的車輛。")+'</div>';
   }
   if(doneToday.length){
-    h+='<section class="group"><h2>今天已通知<span class="meta">'+doneToday.length+' 位</span></h2><div class="card">'+doneToday.map(v=>taskRow(v)).join("")+'</div></section>';
+    h+='<section class="group"><div class="gh" style="--co:var(--ok-solid)">'+day+'已通知<span class="meta">'+doneToday.length+' 位</span></div><div class="card">'+doneToday.map(v=>taskRow(v)).join("")+'</div></section>';
   }
   const soon=scoped.filter(v=>{const c=calc(v);return c.phase!=="done"&&c.nextDue>TODAY&&c.nextDue<=addDays(TODAY,7)}).sort((a,b)=>calc(a).nextDue.localeCompare(calc(b).nextDue));
   if(soon.length){
-    h+='<section class="group"><h2>未來 7 天要通知<span class="meta">'+soon.length+' 位</span></h2><div class="card">'+
-      soon.map(v=>{const c=calc(v);return '<div class="task" style="grid-template-columns:minmax(0,1fr) auto"><div class="line"><span class="plate">'+esc(v.plate)+'</span><span class="name">'+esc(v.driver||"（未填駕駛）")+'</span><span class="meta"><span class="dot" style="background:'+coColor(v.company)+'"></span> '+esc(v.company||"")+'</span></div><div class="meta">'+toRoc(c.nextDue)+'（'+diff(TODAY,c.nextDue)+' 天後）</div></div>'}).join("")+'</div></section>';
+    h+='<div><button class="btn" data-act="soon" aria-expanded="'+S.soonOpen+'">未來 7 天要通知（'+soon.length+' 位）'+(S.soonOpen?" ▴":" ▾")+'</button></div>';
+    if(S.soonOpen)h+='<div class="card">'+
+      soon.map(v=>{const c=calc(v);return '<div class="task" style="grid-template-columns:minmax(0,1fr) auto"><div class="line"><span class="plate">'+esc(v.plate)+'</span><span class="name'+(v.driver?"":" noname")+'">'+esc(v.driver||"（未填駕駛）")+'</span><span class="meta"><span class="dot" style="background:'+coColor(v.company)+'"></span> '+esc(v.company||"")+'</span></div><div class="meta">'+toRoc(c.nextDue)+'（'+diff(TODAY,c.nextDue)+' 天後）</div></div>'}).join("")+'</div>';
   }
   return h;
 }
@@ -406,21 +483,19 @@ function tableRows(list){
   return list.map(v=>{
     const c=calc(v);const id=esc(v.plate);
     return '<tr>'+
-      '<td data-label="公司"><span><span class="dot" style="background:'+coColor(v.company)+'"></span> '+esc(v.company||"未分類")+'</span></td>'+
-      '<td data-label="車號"><span class="plate">'+id+'</span></td>'+
+      '<td data-label="車號"><span class="plate">'+id+'</span><div class="meta"><span class="dot" style="background:'+coColor(v.company)+'"></span> '+esc(v.company||"未分類")+'</div></td>'+
       '<td data-label="駕駛"><input type="text" class="driver" data-act="driver" data-id="'+id+'" value="'+esc(v.driver)+'" placeholder="駕駛姓名" aria-label="駕駛姓名"></td>'+
       '<td data-label="強制險到期日"><input type="text" class="roc" data-act="exp" data-id="'+id+'" value="'+toRoc(v.insExpiry)+'" placeholder="116/12/7" aria-label="強制險到期日"></td>'+
-      '<td class="mono" data-label="驗車日">'+toRoc(v.inspectDate)+'</td>'+
-      '<td class="mono" data-label="驗車起訖日">'+toRoc(c.start)+' ~ '+toRoc(c.end)+'</td>'+
-      '<td class="c" data-label="已投保強制險"><input class="chkbox" type="checkbox" data-act="ins" data-id="'+id+'" '+(v.insuredDone?"checked":"")+' aria-label="已投保強制險" style="width:18px;height:18px;accent-color:var(--accent)">'+(c.insExpired?' <span class="pill bad">過期</span>':"")+'</td>'+
-      '<td class="c" data-label="已驗車"><input type="checkbox" data-act="insp" data-id="'+id+'" '+(v.inspected?"checked":"")+' aria-label="已驗車" style="width:18px;height:18px;accent-color:var(--accent)"></td>'+
+      '<td class="mono" data-label="驗車日">'+toRoc(v.inspectDate)+'<div class="meta">'+toRoc(c.start)+' ~ '+toRoc(c.end)+'</div></td>'+
+      '<td class="c" data-label="已投保強制險"><input type="checkbox" data-act="ins" data-id="'+id+'" '+(v.insuredDone?"checked":"")+' aria-label="已投保強制險">'+(c.insExpired?' <span class="pill bad">過期</span>':"")+'</td>'+
+      '<td class="c" data-label="已驗車"><input type="checkbox" data-act="insp" data-id="'+id+'" '+(v.inspected?"checked":"")+' aria-label="已驗車"></td>'+
       '<td data-label="狀態">'+pill(c)+'</td>'+
       '<td><button class="btn small" data-act="msg" data-id="'+id+'">訊息</button> '+
       '<button class="btn small danger" data-act="del" data-id="'+id+'">'+(S.delArm===v.plate?"確定刪除？":"刪除")+'</button></td></tr>';
   }).join("");
 }
 function tableHtml(list){
-  return '<div class="tablebox"><table><thead><tr><th>公司</th><th>車號</th><th>駕駛</th><th>強制險到期日</th><th>驗車日</th><th>驗車起訖日</th><th style="text-align:center">已投保<br>強制險</th><th style="text-align:center">已驗車</th><th>狀態</th><th></th></tr></thead><tbody>'+tableRows(list)+'</tbody></table></div>';
+  return '<div class="tablebox"><table><thead><tr><th>車號 / 公司</th><th>駕駛</th><th>強制險到期日</th><th>驗車日 / 可驗期間</th><th style="text-align:center">已投保<br>強制險</th><th style="text-align:center">已驗車</th><th>狀態</th><th></th></tr></thead><tbody>'+tableRows(list)+'</tbody></table></div>';
 }
 function renderAll(){
   const all=[...S.vehicles.values()];
@@ -436,30 +511,57 @@ function renderSearch(){
 }
 
 /* ---------- 匯入 ---------- */
+function makeIdx(map){const m=new Map();for(const id of map.keys())m.set(normKey(id),id);return m}
+function importCtx(){
+  const dated=new Set();
+  S.staged.forEach(f=>{if(!f.error)f.rows.forEach(r=>{if(r.inspectDate)dated.add(normKey(r.plate))})});
+  return {idx:makeIdx(S.vehicles),dated};
+}
+function importStats(f,ctx){
+  let add=0,renew=0,same=0,upd=0,skip=0;
+  f.rows.forEach(r=>{
+    const k=normKey(r.plate),id=ctx.idx.get(k),o=id&&S.vehicles.get(id);
+    if(r.inspectDate){ if(!o)add++; else if(o.inspectDate!==r.inspectDate)renew++; else same++ }
+    else if(o||ctx.dated.has(k))upd++; else skip++;
+  });
+  return {add,renew,same,upd,skip};
+}
+function needsCo(f,ctx){
+  return !f.error&&!f.company&&f.rows.some(r=>r.inspectDate&&!r.company&&!ctx.idx.has(normKey(r.plate)));
+}
 function renderImport(){
-  let h='<div class="drop" id="drop" tabindex="0" role="button" data-act="pick"><b>把監理站下載的 xls 檔拖到這裡</b><div class="hint">或點這裡選檔案，可一次選多個。公司會依檔名判斷（含「錢比」「耐斯」「金牌」「皇冠」）。</div>'+
+  const ctx=importCtx();
+  let h='<div class="drop" id="drop" tabindex="0" role="button" data-act="pick"><b>把 Excel 檔拖到這裡，或點這裡選檔案</b>'+
+    '<div class="hint" style="margin-top:.4rem">監理站下載的 xls、公司內部的車輛／駕駛／強制險表格都可以，可一次選多個。<br>'+
+    '系統會自動找出「車牌（車號）」「姓名（駕駛）」「強制險到期日」「驗車日」欄位，公司別依檔名判斷（含「錢比」「耐斯」「金牌」「皇冠」）。</div>'+
     '<input type="file" id="fileIn" multiple accept=".xls,.xlsx,.csv" hidden></div>';
-  if(S.importMsg)h+='<div class="notice" style="background:var(--ok-bg);color:var(--ok)">'+esc(S.importMsg)+'</div>';
+  if(S.importMsg)h+='<div class="notice">'+esc(S.importMsg)+'</div>';
   if(S.staged.length){
-    const rowsTotal=S.staged.reduce((n,f)=>n+f.rows.length,0);
+    const rowsTotal=S.staged.reduce((n,f)=>n+(f.error?0:f.rows.length),0);
     h+='<div class="card">'+S.staged.map((f,i)=>{
-      const st=importStats(f);
-      return '<div class="file"><div class="fname">'+esc(f.name)+'<div class="hint">'+(f.error?esc(f.error):f.rows.length+' 筆 · 新增 '+st.add+' · 新週期 '+st.renew+' · 無變動 '+st.same+(f.skipped?' · 略過 '+f.skipped+' 列（日期無法判讀）':""))+'</div></div>'+
-        '<label class="hint">公司 <select data-act="fco" data-i="'+i+'">'+
-        (f.mixed?'<option value="">依檔案內公司別欄位</option>':'<option value="">請選擇公司</option>')+
-        COMPANIES.map(c=>'<option '+(f.company===c.id?"selected":"")+'>'+c.id+'</option>').join("")+'</select></label>'+
+      const st=f.error?null:importStats(f,ctx);
+      const need=needsCo(f,ctx);
+      const parts=st?[st.add?'新增 '+st.add:'',st.renew?'新週期 '+st.renew:'',st.same?'無變動 '+st.same:'',st.upd?'更新駕駛／強制險 '+st.upd:'',st.skip?'<b>略過 '+st.skip+'（資料裡找不到這台車）</b>':'',f.skipped?'略過 '+f.skipped+' 列（日期無法判讀）':''].filter(Boolean).join(' · '):'';
+      return '<div class="file"><div class="fname">'+esc(f.name)+
+        (f.error?'<div class="hint" style="color:var(--bad)">'+esc(f.error)+'</div>':
+          '<div class="hint"><span class="tag'+(f.hasInsp?'':' int')+'">'+(f.hasInsp?'監理站資料（有驗車日）':'內部資料（更新駕駛、強制險）')+'</span> '+f.rows.length+' 筆</div>'+
+          '<div class="hint">辨識到的欄位：'+f.cols.map(c=>esc(c[0])+'←「'+esc(c[1])+'」').join('、')+'</div>'+
+          '<div class="hint">'+parts+'</div>')+'</div>'+
+        (f.error?'':'<label class="hint">公司 <select data-act="fco" data-i="'+i+'">'+
+          '<option value="">'+(need?'請選擇公司':(f.mixed?'依檔案內公司別欄位':'自動（沿用原本公司）'))+'</option>'+
+          COMPANIES.map(c=>'<option '+(f.company===c.id?"selected":"")+'>'+c.id+'</option>').join("")+'</select></label>')+
         '<button class="btn small" data-act="fdel" data-i="'+i+'">移除</button></div>';
     }).join("")+'</div>'+
-    '<div class="line"><button class="btn primary" data-act="commit" '+(S.staged.some(f=>!f.error&&!f.company&&!f.mixed)?"disabled":"")+'>匯入 '+rowsTotal+' 筆資料</button>'+
-    '<span class="hint">同車號會更新驗車日；驗車日換成新一年時，已驗車、已通知的勾選會自動重設。</span></div>';
+    '<div class="line"><button class="btn primary" data-act="commit" '+(S.staged.some(f=>needsCo(f,ctx))||!rowsTotal?"disabled":"")+'>匯入 '+rowsTotal+' 筆資料</button>'+
+    '<span class="hint">同車號會更新；驗車日換成新一年時，已驗車、已通知的勾選會自動重設。車牌有沒有 - 符號都能對上。</span></div>';
   }
-  h+='<h2 style="margin-top:8px">備份與匯出</h2><div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px">'+
+  h+='<h2 style="margin-top:.4rem">備份與匯出</h2><div class="card" style="padding:1rem;display:flex;flex-direction:column;gap:.7rem">'+
     '<div class="hint">資料只存在這台裝置的瀏覽器裡。換電腦或清除瀏覽器資料前，請先備份，之後用「還原備份」讀回。</div>'+
     '<div class="line"><button class="btn small" data-act="bkexport">下載備份檔 (.json)</button>'+
     '<button class="btn small" data-act="bkpick">還原備份</button>'+
     '<button class="btn small" data-act="xlsexport">匯出總表 (.xlsx)</button>'+
     '<input type="file" id="bkIn" accept=".json,application/json" hidden></div></div>';
-  h+='<h2 style="margin-top:8px">手動新增車輛</h2><form class="card form" id="addForm">'+
+  h+='<h2 style="margin-top:.4rem">手動新增車輛</h2><form class="card form" id="addForm">'+
     '<label>公司<select id="afCo">'+COMPANIES.map(c=>'<option>'+c.id+'</option>').join("")+'</select></label>'+
     '<label>車號<input type="text" id="afPlate" placeholder="RFT-0000" autocomplete="off"></label>'+
     '<label>駕駛姓名<input type="text" id="afDriver" autocomplete="off"></label>'+
@@ -468,41 +570,76 @@ function renderImport(){
     '<button class="btn primary" type="submit">新增</button></form>';
   return h;
 }
-function importStats(f){
-  let add=0,renew=0,same=0;
-  f.rows.forEach(r=>{const o=S.vehicles.get(r.plate);if(!o)add++;else if(o.inspectDate!==r.inspectDate)renew++;else same++});
-  return {add,renew,same};
-}
 function detectCo(text){
   for(const c of COMPANIES)if(c.keys.some(k=>String(text||"").includes(k)))return c.id;
   return "";
 }
+/* 依標題文字找欄位:監理站與內部資料的欄位名稱不一定相同,所以每種欄位都接受多種叫法 */
+function mapCols(H){
+  const find=(re,not)=>H.findIndex(h=>re.test(h)&&!(not&&not.test(h)));
+  const plate=find(/車號|車牌|牌照/);
+  const insp=find(/定檢日|驗車日|檢驗日|驗車期限|定期檢驗|下次.*(檢|驗)/,/起|迄|保養|保險|強制/);
+  let driver=find(/駕駛|司機/,/公司/);
+  if(driver<0)driver=find(/姓名|承租人|使用人|負責人|員工/,/公司|保險|車主/);
+  const insC=H.map((h,i)=>i).filter(i=>/強制|保險/.test(H[i])&&!/公司|保費|金額|任意|第三|險種|種類|號|編號/.test(H[i]));
+  let ins=insC.find(i=>/迄|到期|止|期限|末/.test(H[i]));
+  if(ins==null)ins=insC.find(i=>!/起|開始|生效/.test(H[i]));
+  if(ins==null)ins=insC.length?insC[0]:-1;
+  const co=find(/公司|車行|所屬|單位/,/保險/);
+  const status=find(/狀態/);
+  return {plate,insp,driver,ins,co,status};
+}
+async function readWb(file){
+  const buf=await file.arrayBuffer();
+  if(/\.(csv|txt)$/i.test(file.name)){
+    let text;
+    try{text=new TextDecoder("utf-8",{fatal:true}).decode(buf)}
+    catch(e){try{text=new TextDecoder("big5").decode(buf)}catch(e2){text=new TextDecoder().decode(buf)}}
+    return XLSX.read(text.replace(/^\ufeff/,""),{type:"string"});
+  }
+  return XLSX.read(buf,{type:"array"});
+}
 async function readFile(file){
-  const out={name:file.name,rows:[],skipped:0,company:detectCo(file.name),mixed:false,error:""};
+  const out={name:file.name,rows:[],skipped:0,company:detectCo(file.name),mixed:false,error:"",hasInsp:false,cols:[]};
   try{
-    const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
-    const ws=wb.Sheets[wb.SheetNames[0]];
-    const aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:""});
-    const hi=aoa.findIndex(r=>r.some(c=>/車號|車牌/.test(String(c))));
-    if(hi<0){out.error="找不到「車號」欄位，請確認是監理站下載的定檢日列表。";return out}
-    const H=aoa[hi].map(x=>String(x).trim());
-    const col=(re,not)=>H.findIndex(h=>re.test(h)&&!(not&&not.test(h)));
-    const ci={plate:col(/車號|車牌/),insp:col(/定檢日|驗車日|下次/,/起|迄/),driver:col(/駕駛|司機|姓名/),ins:col(/強制險/),co:col(/公司/),status:col(/狀態/)};
-    if(ci.insp<0){out.error="找不到「下次定檢日」或「驗車日」欄位。";return out}
-    for(const r of aoa.slice(hi+1)){
-      const plate=String(r[ci.plate]||"").trim().toUpperCase().replace(/\s/g,"");
-      if(!plate)continue;
-      if(!/^[A-Z0-9\-]{4,10}$/.test(plate)){out.skipped++;continue}
-      const inspectDate=parseDate(r[ci.insp]);
-      if(!inspectDate){out.skipped++;continue}
-      const co=ci.co>=0?detectCo(r[ci.co]):"";
-      if(co)out.mixed=true;
-      out.rows.push({plate,inspectDate,company:co,driver:ci.driver>=0?String(r[ci.driver]||"").trim():"",
-        insExpiry:ci.ins>=0?parseDate(r[ci.ins]):"",status:ci.status>=0?String(r[ci.status]||"").trim():""});
+    const wb=await readWb(file);
+    let foundHeader=false;
+    for(const sn of wb.SheetNames){
+      const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:""});
+      const hi=aoa.slice(0,40).findIndex(r=>r.some(c=>/車號|車牌|牌照/.test(String(c)))&&r.filter(c=>String(c).trim()!=="").length>=2);
+      if(hi<0)continue;
+      const H=aoa[hi].map(x=>String(x).replace(/\s+/g,""));
+      const ci=mapCols(H);
+      if(ci.plate<0)continue;
+      foundHeader=true;
+      if(!out.cols.length){
+        out.cols=[["車牌",H[ci.plate]]];
+        if(ci.driver>=0)out.cols.push(["駕駛",H[ci.driver]]);
+        if(ci.ins>=0)out.cols.push(["強制險到期",H[ci.ins]]);
+        if(ci.insp>=0)out.cols.push(["驗車日",H[ci.insp]]);
+        if(ci.co>=0)out.cols.push(["公司",H[ci.co]]);
+      }
+      if(ci.insp>=0)out.hasInsp=true;
+      for(const r of aoa.slice(hi+1)){
+        const plate=String(r[ci.plate]||"").trim().toUpperCase().replace(/\s/g,"");
+        if(!plate)continue;
+        if(!/^[A-Z0-9\-]{4,10}$/.test(plate)){out.skipped++;continue}
+        let inspectDate="";
+        if(ci.insp>=0){
+          const raw=r[ci.insp];
+          inspectDate=parseDate(raw);
+          if(!inspectDate&&String(raw).trim()!==""){out.skipped++;continue}
+        }
+        const co=ci.co>=0?detectCo(r[ci.co]):"";
+        if(co)out.mixed=true;
+        out.rows.push({plate,inspectDate,company:co,driver:ci.driver>=0?String(r[ci.driver]||"").trim():"",
+          insExpiry:ci.ins>=0?parseDate(r[ci.ins]):"",status:ci.status>=0?String(r[ci.status]||"").trim():""});
+      }
     }
+    if(!foundHeader){out.error="找不到標題列。檔案需要有「車牌」或「車號」欄位（再加上姓名、強制險或驗車日欄位）。";return out}
+    if(out.cols.length<2){out.error="只找到車牌欄位，沒有姓名、強制險或驗車日欄位，無法更新資料。";return out}
     if(!out.rows.length)out.error="檔案內沒有可匯入的資料列。";
     if(out.mixed&&out.rows.every(r=>r.company))out.company="";
-    else if(out.mixed&&!out.company)out.mixed=out.rows.every(r=>r.company);
   }catch(e){out.error="檔案無法讀取："+(e&&e.message||e)}
   return out;
 }
@@ -511,44 +648,60 @@ async function addFiles(files){
   for(const f of files)S.staged.push(await readFile(f));
   render();
 }
-function mergeRow(r,co){
-  const old=S.vehicles.get(r.plate);
-  const doc=old?Object.assign({},old):{plate:r.plate,driver:"",insExpiry:"",insuredDone:false,inspected:false,notified:{}};
+/* 合併一列資料。work 是工作中的車輛表、idx 是「去掉 - 的車牌 → 原車牌」對照。
+   內部資料沒有驗車日,只能更新已存在的車(或同批匯入的監理站車輛),找不到就回傳 null。 */
+function mergeRow(r,co,work,idx){
+  const id=(idx&&idx.get(normKey(r.plate)))||r.plate;
+  const old=work.get(id);
+  if(!old&&!r.inspectDate)return null;
+  const doc=old?Object.assign({},old):{plate:id,driver:"",insExpiry:"",insuredDone:false,inspected:false,notified:{}};
+  doc.plate=id;
   doc.company=r.company||co||doc.company||"";
   if(r.driver)doc.driver=r.driver;
   const expChanged=r.insExpiry&&r.insExpiry!==doc.insExpiry;
   if(r.insExpiry)doc.insExpiry=r.insExpiry;
-  const renew=!old||old.inspectDate!==r.inspectDate;
-  doc.inspectDate=r.inspectDate;
+  const renew=!old||(r.inspectDate&&old.inspectDate!==r.inspectDate);
+  if(r.inspectDate)doc.inspectDate=r.inspectDate;
   if(r.status)doc.status=r.status;
   if(renew){doc.inspected=false;doc.notified={};doc.insuredDone=!!doc.insExpiry&&doc.insExpiry>=doc.inspectDate}
   else if(expChanged)doc.insuredDone=doc.insExpiry>=doc.inspectDate;
   return doc;
 }
 async function commitImport(){
+  const work=new Map(S.vehicles),idx=makeIdx(work);
   const jobs=[];
-  S.staged.forEach(f=>{if(f.error)return;f.rows.forEach(r=>jobs.push(mergeRow(r,f.company)))});
-  const dedup=new Map();jobs.forEach(d=>dedup.set(d.plate,d));
-  let n=0;const total=dedup.size;
+  S.staged.forEach(f=>{if(!f.error)f.rows.forEach(r=>jobs.push({r,co:f.company}))});
+  jobs.sort((a,b)=>(a.r.inspectDate?0:1)-(b.r.inspectDate?0:1)); // 有驗車日的先處理,內部資料才對得到車
+  const touched=new Set();let added=0,skipped=0;
+  jobs.forEach(({r,co})=>{
+    const known=idx.has(normKey(r.plate));
+    const doc=mergeRow(r,co,work,idx);
+    if(!doc){skipped++;return}
+    if(!known)added++;
+    work.set(doc.plate,doc);idx.set(normKey(doc.plate),doc.plate);touched.add(doc.plate);
+  });
+  let n=0;const total=touched.size;
   try{
-    for(const [id,doc] of dedup){await putDoc(id,doc);n++;
+    for(const id of touched){await putDoc(id,work.get(id));n++;
       if(n%10===0)toast("匯入中 "+n+" / "+total)}
   }catch(e){writeErr(e);return}
   if(S.mode!=="db"){saveLocal()}
-  S.staged=[];S.importMsg="已匯入 "+n+" 筆資料。";S.tab="today";
+  S.staged=[];
+  S.importMsg="已匯入 "+n+" 台車（新增 "+added+"、更新 "+(n-added)+"）"+(skipped?"；另有 "+skipped+" 筆找不到對應車輛，已略過（請先匯入監理站資料）":"")+"。";
+  S.tab="today";
   try{localStorage.setItem("vi_tab","today")}catch(e){}
-  render();toast("匯入完成，共 "+n+" 筆");
+  render();toast("匯入完成，共 "+n+" 台");
 }
 
 /* ---------- 訊息範本 ---------- */
 function renderTpl(){
   const text=S.tplDraft!==null?S.tplDraft:S.tpl;
   const sample=[...S.vehicles.values()][0];
-  return '<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px">'+
+  return '<div class="card" style="padding:1.1rem;display:flex;flex-direction:column;gap:.8rem">'+
     '<h2>通知訊息範本</h2><textarea id="tplText" aria-label="通知訊息範本">'+esc(text)+'</textarea>'+
     '<div class="hint">可用欄位：<code>{公司}</code> <code>{駕駛}</code> <code>{車號}</code> <code>{驗車日}</code> <code>{起日}</code> <code>{迄日}</code> <code>{強制險到期}</code> <code>{強制險說明}</code> <code>{逾期說明}</code>。<br>「強制險說明」會依是否已投保自動換句子；「逾期說明」只在超過驗車期限時出現。</div>'+
     '<div class="line"><button class="btn primary" data-act="tplsave">儲存範本</button><button class="btn" data-act="tplreset">還原預設</button></div></div>'+
-    (sample?'<h2>預覽（'+esc(sample.plate)+'）</h2><div class="card" style="padding:14px;white-space:pre-wrap">'+esc(buildMsg(sample,text))+'</div>':"");
+    (sample?'<h2>預覽（'+esc(sample.plate)+'）</h2><div class="card" style="padding:1rem;white-space:pre-wrap">'+esc(buildMsg(sample,text))+'</div>':"");
 }
 
 /* ---------- 彈窗 ---------- */
@@ -562,7 +715,7 @@ function renderModal(){
   const pend=c.roundKey&&!(v.notified&&v.notified[c.roundKey])&&c.phase!=="done";
   root.innerHTML='<div class="modal-bg" data-act="mclose-bg"><div class="modal" role="dialog" aria-label="通知訊息">'+
     '<h2><span class="plate">'+esc(v.plate)+'</span> '+esc(v.driver||"（未填駕駛）")+'</h2>'+
-    '<textarea id="msgText" style="min-height:190px">'+esc(buildMsg(v,S.tpl))+'</textarea>'+
+    '<textarea id="msgText" style="min-height:11rem">'+esc(buildMsg(v,S.tpl))+'</textarea>'+
     '<div class="hint">可直接修改這則訊息，不會影響範本。</div>'+
     '<div class="row"><button class="btn" data-act="mclose">關閉</button><button class="btn" data-act="mcopy">複製訊息</button>'+
     (pend?'<button class="btn primary" data-act="mcopydone">複製並標記已通知</button>':"")+'</div></div></div>';
@@ -582,6 +735,12 @@ document.addEventListener("click",async e=>{
   if(act==="mclose-bg"){if(e.target===el){S.modal=null;renderModal()}return}
   if(act==="tab"){S.tab=id;S.q="";$("#q").value="";try{localStorage.setItem("vi_tab",id)}catch(x){}render();window.scrollTo(0,0)}
   else if(act==="co"){S.co=id;try{localStorage.setItem("vi_co",id)}catch(x){}render()}
+  else if(act==="fsup"){setFs(FS+2)}
+  else if(act==="fsdown"){setFs(FS-2)}
+  else if(act==="dprev"){S.viewDate=addDays(TODAY,-1);render()}
+  else if(act==="dnext"){S.viewDate=addDays(TODAY,1);render()}
+  else if(act==="dtoday"){S.viewDate=null;render()}
+  else if(act==="soon"){S.soonOpen=!S.soonOpen;render()}
   else if(act==="msg"){S.modal={id};$("#modalRoot").innerHTML="";renderModal()}
   else if(act==="mclose"){S.modal=null;$("#modalRoot").innerHTML=""}
   else if(act==="mcopy"){await copyText($("#msgText").value,$("#msgText"))}
@@ -615,16 +774,31 @@ document.addEventListener("click",async e=>{
   else if(act==="tplreset"){S.tplDraft=DEFAULT_TPL;render()}
   else if(act==="copylist"){
     const pend=[...S.vehicles.values()].filter(v=>(S.co==="all"||v.company===S.co)&&isPending(v));
-    const lines=["【"+toRoc(TODAY)+" 今日待通知驗車名單】"];
+    const lines=["【"+toRoc(TODAY)+" 待通知驗車名單】"];
     COMPANIES.forEach(co=>{const r=pend.filter(v=>v.company===co.id);if(!r.length)return;
       lines.push("",co.id);r.forEach(v=>{const c=calc(v);lines.push(v.plate+" "+(v.driver||"（未填駕駛）")+" 驗車日"+toRoc(v.inspectDate)+(c.phase==="over"?"（逾期"+c.overdue+"天）":"")+(v.insuredDone?"":"（待投保）"))})});
     await copyText(lines.join("\n"));
   }
 });
 document.addEventListener("change",async e=>{
-  const el=e.target.closest("[data-act]");if(!el)return;
+  const el=e.target.closest("[data-act]");
+  if(e.target.id==="bkIn"){
+    const f=e.target.files[0];e.target.value="";if(!f)return;
+    try{const j=JSON.parse(await f.text());
+      if(!Array.isArray(j.vehicles))throw new Error("格式不符");
+      S.vehicles=new Map(j.vehicles.filter(v=>v&&v.plate&&v.inspectDate).map(v=>[v.plate,v]));
+      if(j.tpl)S.tpl=j.tpl;saveLocal();S.importMsg="已還原 "+S.vehicles.size+" 筆資料。";render();toast("還原完成")
+    }catch(x){toast("備份檔無法讀取")}
+    return;
+  }
+  if(e.target.id==="fileIn"){addFiles([...e.target.files]);e.target.value="";return}
+  if(!el)return;
   const act=el.dataset.act,id=el.dataset.id,v=id&&S.vehicles.get(id);
-  if(act==="notify"&&v){await markNotified(id,el.dataset.key,el.checked)}
+  if(act==="vdate"){
+    const t=el.value;
+    if(/^\d{4}-\d{2}-\d{2}$/.test(t)&&validIso(+t.slice(0,4),+t.slice(5,7),+t.slice(8,10))){S.viewDate=t;render()}
+  }
+  else if(act==="notify"&&v){await markNotified(id,el.dataset.key,el.checked)}
   else if(act==="ins"&&v){await patch(id,{insuredDone:el.checked})}
   else if(act==="insp"&&v){await patch(id,{inspected:el.checked})}
   else if(act==="driver"&&v){const t=el.value.trim();if(t!==v.driver)await patch(id,{driver:t});else pendingRender&&render()}
@@ -645,8 +819,8 @@ document.addEventListener("submit",async e=>{
   const insp=parseDate($("#afInsp").value),exp=parseDate($("#afExp").value);
   if(!/^[A-Z0-9\-]{4,10}$/.test(plate)){toast("請輸入正確的車號");return}
   if(!insp){toast("驗車日格式請輸入 115/12/7");return}
-  const doc=mergeRow({plate,inspectDate:insp,company:$("#afCo").value,driver:$("#afDriver").value.trim(),insExpiry:exp,status:""},"");
-  try{await putDoc(plate,doc);if(S.mode!=="db")saveLocal();toast("已新增 "+plate);S.tab="all";render()}catch(x){writeErr(x)}
+  const doc=mergeRow({plate,inspectDate:insp,company:$("#afCo").value,driver:$("#afDriver").value.trim(),insExpiry:exp,status:""},"",S.vehicles,makeIdx(S.vehicles));
+  try{await putDoc(doc.plate,doc);if(S.mode!=="db")saveLocal();toast("已新增 "+doc.plate);S.tab="all";render()}catch(x){writeErr(x)}
 });
 document.addEventListener("dragover",e=>{const d=e.target.closest("#drop");if(d){e.preventDefault();d.classList.add("over")}});
 document.addEventListener("dragleave",e=>{const d=e.target.closest("#drop");if(d)d.classList.remove("over")});
@@ -655,22 +829,11 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&S.modal){S.modal=null;$("#modalRoot").innerHTML=""}
   if((e.key==="Enter"||e.key===" ")&&e.target.id==="drop"){e.preventDefault();document.getElementById("fileIn").click()}
 });
-document.addEventListener("change",async e=>{
-  if(e.target.id==="bkIn"){
-    const f=e.target.files[0];e.target.value="";if(!f)return;
-    try{const j=JSON.parse(await f.text());
-      if(!Array.isArray(j.vehicles))throw new Error("格式不符");
-      S.vehicles=new Map(j.vehicles.filter(v=>v&&v.plate&&v.inspectDate).map(v=>[v.plate,v]));
-      if(j.tpl)S.tpl=j.tpl;saveLocal();S.importMsg="已還原 "+S.vehicles.size+" 筆資料。";render();toast("還原完成")
-    }catch(x){toast("備份檔無法讀取")}
-    return;
-  }
-  if(e.target.id==="fileIn"){addFiles([...e.target.files]);e.target.value=""}
-});
 $("#q").addEventListener("input",e=>{S.q=e.target.value;render()});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&localToday()!==TODAY)render()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
 
-window.__vi={parseDate,toRoc,addMonths,addDays,calc,buildMsg,diff,setToday:d=>{TODAY=d}};
+window.__vi={parseDate,toRoc,addMonths,addDays,calc,buildMsg,diff,setToday:d=>{TODAY=d},
+  readFile,mergeRow,makeIdx,importStats,importCtx,S,mapCols};
 render();
 init();
 })();
