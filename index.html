@@ -485,7 +485,7 @@ function tableRows(list){
     return '<tr>'+
       '<td data-label="車號"><span class="plate">'+id+'</span><div class="meta"><span class="dot" style="background:'+coColor(v.company)+'"></span> '+esc(v.company||"未分類")+'</div></td>'+
       '<td data-label="駕駛"><input type="text" class="driver" data-act="driver" data-id="'+id+'" value="'+esc(v.driver)+'" placeholder="駕駛姓名" aria-label="駕駛姓名"></td>'+
-      '<td data-label="強制險到期日"><input type="text" class="roc" data-act="exp" data-id="'+id+'" value="'+toRoc(v.insExpiry)+'" placeholder="116/12/7" aria-label="強制險到期日"></td>'+
+      '<td data-label="強制險到期日"><input type="text" class="roc" data-act="exp" data-id="'+id+'" value="'+toRoc(v.insExpiry)+'" placeholder="待匯入" aria-label="強制險到期日"></td>'+
       '<td class="mono" data-label="驗車日">'+toRoc(v.inspectDate)+'<div class="meta">'+toRoc(c.start)+' ~ '+toRoc(c.end)+'</div></td>'+
       '<td class="c" data-label="已投保強制險"><input type="checkbox" data-act="ins" data-id="'+id+'" '+(v.insuredDone?"checked":"")+' aria-label="已投保強制險">'+(c.insExpired?' <span class="pill bad">過期</span>':"")+'</td>'+
       '<td class="c" data-label="已驗車"><input type="checkbox" data-act="insp" data-id="'+id+'" '+(v.inspected?"checked":"")+' aria-label="已驗車"></td>'+
@@ -565,7 +565,7 @@ function renderImport(){
     '<label>公司<select id="afCo">'+COMPANIES.map(c=>'<option>'+c.id+'</option>').join("")+'</select></label>'+
     '<label>車號<input type="text" id="afPlate" placeholder="RFT-0000" autocomplete="off"></label>'+
     '<label>駕駛姓名<input type="text" id="afDriver" autocomplete="off"></label>'+
-    '<label>強制險到期日<input type="text" id="afExp" placeholder="116/12/7" autocomplete="off"></label>'+
+    '<label>強制險到期日<input type="text" id="afExp" placeholder="選填，例如 116/12/7" autocomplete="off"></label>'+
     '<label>驗車日<input type="text" id="afInsp" placeholder="115/12/7" autocomplete="off"></label>'+
     '<button class="btn primary" type="submit">新增</button></form>';
   return h;
