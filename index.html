@@ -179,25 +179,72 @@ textarea{width:100%;min-height:11rem;border:2px solid var(--line);border-radius:
   td .driver,td .roc{width:9rem;text-align:right;border-color:var(--line)}
 }
 @media (prefers-reduced-motion:no-preference){.btn,.chip,.tab,.dbtn{transition:border-color .15s,background .15s}}
+/* ---- 第三版調整:精簡版面、日期列移到今日待辦、狀態篩選、範本管理 ---- */
+header.top{gap:.7rem}
+.sub{font-size:.92rem;opacity:.95;margin-top:.1rem}
+.datebar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.datebar .btn{min-width:3rem}
+.dpick{border:1px solid var(--line);padding:.25rem .8rem;gap:.3rem .8rem}
+.dpick b{font-size:1.1rem}
+.datebar .note{background:var(--warn-solid);color:var(--warn-solid-ink);padding:.3rem .7rem;border-radius:.5rem;font-weight:700;font-size:.9rem}
+button.stat{font:inherit;text-align:left;cursor:pointer;color:inherit;width:100%}
+button.stat:hover{border-color:var(--accent)}
+button.stat[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent)}
+button.stat.bad[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bad-solid)}
+button.stat.ok[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ok-solid)}
+.toolbar{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between}
+.sfbox{display:flex;align-items:center;gap:.5rem;font-weight:700}
+.more{margin-top:.1rem}
+.badtxt{color:var(--bad);font-weight:700}
+.warnbox{padding:1rem;display:flex;flex-direction:column;gap:.6rem;border:2px solid var(--warn-solid)}
+.plates{display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:center}
+.kindbox{margin-top:.5rem;padding:.6rem .8rem;border-radius:.6rem;background:var(--info-bg);font-size:.95rem;font-weight:500}
+.kindbox.bad{background:var(--bad-bg)}
+.pdet{margin-top:.5rem}
+.pdet summary{cursor:pointer;font-weight:700;padding:.3rem 0}
+.ptable{max-height:20rem;overflow:auto;border:1px solid var(--line);border-radius:.6rem;margin-top:.4rem;background:var(--surface)}
+.ptable table{min-width:46rem;font-size:.88rem}
+.ptable th{top:0}
+.ptable tr.miss td{background:var(--bad-bg)}
+.confirm{display:flex;gap:.6rem;align-items:center;margin-top:.7rem;font-weight:700;padding:.6rem .8rem;border:2px solid var(--accent);border-radius:.6rem;background:var(--accent-soft);cursor:pointer}
+.confirm input{width:1.5rem;height:1.5rem;accent-color:var(--accent);flex:none}
+.mini{display:flex;align-items:center;gap:.35rem;font-size:.85rem;color:var(--muted);margin-top:.2rem;cursor:pointer;font-weight:500}
+.mini input{width:1.1rem;height:1.1rem;accent-color:var(--accent)}
+.tplbar{display:flex;flex-wrap:wrap;gap:.5rem}
+.editor{padding:1rem;display:flex;flex-direction:column;gap:.8rem}
+.fld{display:flex;flex-direction:column;gap:.25rem;font-weight:700;font-size:.9rem;color:var(--muted)}
+.fld input[type=text],.fld select{height:2.7rem;border:2px solid var(--line);border-radius:.55rem;background:var(--surface);padding:0 .7rem;color:var(--ink);font-size:1rem;width:100%}
+.chip.small{min-height:2.2rem;padding:.1rem .7rem;font-family:var(--mono);font-size:.9rem}
+.fchips{margin-top:.3rem}
+.cfs{display:flex;flex-direction:column;gap:.5rem}
+.cf{display:grid;grid-template-columns:1fr 2fr auto;gap:.5rem}
+.cf input{height:2.6rem;border:2px solid var(--line);border-radius:.5rem;padding:0 .6rem;background:var(--surface);color:var(--ink);font-size:1rem;min-width:0}
+.pre{padding:1rem;white-space:pre-wrap}
+.addbox summary{cursor:pointer;padding:.9rem 1rem;font-weight:700}
+.addbox .form{padding-top:0}
+.task.soonrow{grid-template-columns:minmax(0,1fr) auto;border-left-color:var(--line)}
+.task .meta b{font-size:.95em}
+.toggles{gap:.5rem}
+.chk{padding:.2rem .7rem;min-height:2.4rem}
+td .ops,.ops{white-space:nowrap}
+td.ops{display:table-cell}
+@media (max-width:1100px){td.ops{display:flex}}
+@media (max-width:640px){.cf{grid-template-columns:1fr}.toolbar{align-items:stretch}.sfbox{width:100%}.sfbox select{flex:1}}
+.file .fname{flex:1 1 100%;min-width:0}
+th{white-space:nowrap}
+.mini{white-space:nowrap}
+td .driver{width:7.5rem}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
   <div class="head-row">
-    <h1>驗車通知中心</h1>
+    <div><h1>驗車通知中心</h1><div class="sub" id="realDate"></div></div>
     <div class="fs" role="group" aria-label="字體大小"><span>字體大小</span>
       <button class="fsb" data-act="fsdown" aria-label="縮小字體">A−</button>
       <button class="fsb" data-act="fsup" aria-label="放大字體">A＋</button></div>
   </div>
-  <div class="date-bar">
-    <button class="dbtn" data-act="dprev" aria-label="前一天">◀ 前一天</button>
-    <div class="dpick"><span class="dlabel" id="dateLabel">今天</span><span id="todayDate"></span>
-      <input type="date" id="viewDate" data-act="vdate" aria-label="選擇要查看的日期"></div>
-    <button class="dbtn" data-act="dnext" aria-label="後一天">後一天 ▶</button>
-    <button class="dbtn today" data-act="dtoday" id="todayBtn" hidden>回到今天</button>
-  </div>
-  <div class="view-note" id="viewNote" hidden>目前看的不是今天，是在預覽那一天的待辦。這時勾選「已通知」，會記錄成那一天。</div>
   <div class="search"><input id="q" type="search" placeholder="輸入駕駛姓名或車牌號碼查詢" autocomplete="off" aria-label="查詢駕駛姓名或車牌號碼"></div>
 </header>
 <nav class="tabs" role="tablist" id="tabs"></nav>
@@ -205,7 +252,6 @@ textarea{width:100%;min-height:11rem;border:2px solid var(--line);border-radius:
 </div>
 <div id="modalRoot"></div>
 <div id="toastRoot"></div>
-
 <script>
 (function(){
 "use strict";
@@ -217,13 +263,24 @@ const COMPANIES=[
   {id:"皇冠賓力",keys:["皇冠"],color:"var(--c4)"}];
 const coColor=id=>(COMPANIES.find(c=>c.id===id)||{color:"var(--c0)"}).color;
 const INTERVAL=15; // 每半個月通知一次(天)
-const DEFAULT_TPL=
+const DEF_TPLS=[
+  {id:"t1",name:"一般提醒",text:
 "{駕駛} 您好，這裡是{公司}。\n"+
 "您的車輛 {車號} 驗車日為民國 {驗車日}，可驗車期間為 {起日} 至 {迄日}（驗車日前後一個月）。\n"+
 "{強制險說明}{逾期說明}\n"+
-"請於期限內安排驗車，驗車完成後請回報我們，謝謝。";
+"請於期限內安排驗車，驗車完成後請回報我們，謝謝。"},
+  {id:"t2",name:"催辦強制險",text:
+"{駕駛} 您好，這裡是{公司}。\n"+
+"您的車輛 {車號} 強制險目前到期日為 {強制險到期}，請盡快完成續保。\n"+
+"驗車期間為 {起日} 至 {迄日}，強制險投保完成後才能前往驗車，謝謝。"},
+  {id:"t3",name:"逾期通知",text:
+"{駕駛} 您好，這裡是{公司}。\n"+
+"您的車輛 {車號} 驗車期限（{迄日}）已超過 {逾期天數} 天，請立即安排驗車，完成後請回報我們。\n"+
+"{強制險說明}"}];
+const BUILTIN_FIELDS=["公司","駕駛","車號","驗車日","起日","迄日","保單起日","強制險到期","剩餘天數","逾期天數","強制險說明","逾期說明"];
 const TABS=[["today","今日待辦"],["all","車輛總表"],["import","匯入資料"],["tpl","訊息範本"]];
 const WD=["日","一","二","三","四","五","六"];
+const SF=[["all","全部狀態"],["over","已逾期"],["soon","7 天內到期"],["in","驗車期間內"],["before","尚未開放驗車"],["done","已驗車"],["needIns","待投保強制險"],["noIns","缺強制險日期"],["noDriver","沒填駕駛"],["car","公司車（不通知）"]];
 
 /* ---------- 日期工具(ISO 字串 YYYY-MM-DD,民國年只用於顯示與輸入) ---------- */
 const p2=n=>String(n).padStart(2,"0");
@@ -239,7 +296,7 @@ function parseDate(v){
   }
   const s=String(v).trim();
   let m=s.match(/(\d{2,4})\s*[年\/.\-]\s*(\d{1,2})\s*[月\/.\-]\s*(\d{1,2})/);
-  if(!m){ // 純數字:1161207(民國7碼)、991207(民國6碼)、20271207(西元8碼)
+  if(!m){
     const c=s.match(/^(\d{6,8})$/);
     if(c){const t=c[1];
       if(t.length===8)m=[0,t.slice(0,4),t.slice(4,6),t.slice(6,8)];
@@ -255,6 +312,7 @@ const toRoc=iso=>iso?(+iso.slice(0,4)-1911)+"/"+(+iso.slice(5,7))+"/"+(+iso.slic
 const rocLong=iso=>"民國"+(+iso.slice(0,4)-1911)+"年"+(+iso.slice(5,7))+"月"+(+iso.slice(8,10))+"日";
 const ut=iso=>Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10));
 const diff=(a,b)=>Math.round((ut(b)-ut(a))/864e5);
+const wdOf=iso=>WD[new Date(ut(iso)).getUTCDay()];
 function addDays(iso,n){const d=new Date(ut(iso)+n*864e5);return mkIso(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate())}
 function addMonths(iso,n){
   let y=+iso.slice(0,4),m=+iso.slice(5,7)+n,d=+iso.slice(8,10);
@@ -265,11 +323,12 @@ function localToday(){const d=new Date();return mkIso(d.getFullYear(),d.getMonth
 let TODAY=localToday(); // 目前「檢視日期」,沒特別選就是真正的今天
 
 /* ---------- 狀態 ---------- */
-const S={tab:"today",co:"all",q:"",vehicles:new Map(),tpl:DEFAULT_TPL,tplDraft:null,mode:"wait",
-  staged:[],modal:null,delArm:null,importMsg:"",viewDate:null,soonOpen:false};
+const S={tab:"today",co:"all",sf:"all",tf:"pend",q:"",vehicles:new Map(),
+  tpls:DEF_TPLS.map(t=>Object.assign({},t)),tplId:"t1",fields:[],editId:"t1",tplDraft:null,
+  staged:[],modal:null,delArm:null,importMsg:"",unmatched:[],viewDate:null,soonOpen:false};
 try{const t=localStorage.getItem("vi_tab"),c=localStorage.getItem("vi_co");
   if(t&&TABS.some(x=>x[0]===t))S.tab=t; if(c)S.co=c;}catch(e){}
-let db=null,pendingRender=false;
+let pendingRender=false;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const normKey=s=>String(s||"").toUpperCase().replace(/[\s\-]/g,"");
@@ -281,6 +340,18 @@ try{const s=+localStorage.getItem("vi_fs");FS=s>=14&&s<=30?s:(window.innerWidth<
 function applyFs(){document.documentElement.style.fontSize=FS+"px"}
 function setFs(n){FS=Math.max(14,Math.min(30,n));applyFs();try{localStorage.setItem("vi_fs",String(FS))}catch(e){}toast("字體大小 "+FS)}
 applyFs();
+
+/* ---------- 強制險狀態 ----------
+   自動判斷:保單到期日 ≥ 驗車日(逾期時改比檢視日),就算已投保。
+   到期日一過(檢視日期晚於保單迄日),自動變成「未投保」。
+   手動勾選/取消會記成 insOverride,直到下次匯入的保單起日有變動才重新自動判斷。 */
+function insAuto(v){
+  if(!v.insExpiry)return false;
+  const need=TODAY>v.inspectDate?TODAY:v.inspectDate;
+  return v.insExpiry>=need;
+}
+function insured(v){return typeof v.insOverride==="boolean"?v.insOverride:insAuto(v)}
+function insSrc(v){return typeof v.insOverride==="boolean"?"手動":(v.insExpiry?"自動":"")}
 
 /* ---------- 計算 ---------- */
 function calc(v){
@@ -297,70 +368,60 @@ function calc(v){
     toEnd:diff(t,end),toStart:diff(t,start),overdue:diff(end,t),
     insExpired:!!v.insExpiry&&v.insExpiry<t};
 }
+function isPending(v){
+  if(v.companyCar)return false;
+  const c=calc(v);
+  return c.phase!=="before"&&c.phase!=="done"&&!(v.notified&&v.notified[c.roundKey]);
+}
+function isOver(v){return !v.companyCar&&calc(v).phase==="over"}
 function pill(c){
   if(c.phase==="done")return '<span class="pill ok">已驗車</span>';
   if(c.phase==="over")return '<span class="pill bad">逾期 '+c.overdue+' 天</span>';
   if(c.phase==="in")return '<span class="pill '+(c.toEnd<=7?"warn":"info")+'">驗車期間 · 剩 '+c.toEnd+' 天</span>';
   return '<span class="pill idle">'+c.toStart+' 天後開放驗車</span>';
 }
-function buildMsg(v,tpl){
-  const c=calc(v);
+function buildMsg(v,text){
+  const c=calc(v),ok=insured(v);
   const exp=v.insExpiry?toRoc(v.insExpiry):"未登錄";
   let ins;
-  if(v.insuredDone)ins=c.phase==="before"?"強制險已投保完成，"+toRoc(c.start)+" 起即可前往驗車。":"強制險已投保完成，可直接前往驗車。";
+  if(ok)ins=c.phase==="before"?"強制險已投保完成，"+toRoc(c.start)+" 起即可前往驗車。":"強制險已投保完成，可直接前往驗車。";
   else ins="驗車前須先完成強制險投保（目前到期日 "+exp+"），投保完成後即可前往驗車。";
   const late=c.phase==="over"?"\n您的車輛已超過驗車期限 "+c.overdue+" 天，請盡快處理。":"";
   const map={"公司":v.company||"","駕駛":v.driver||"司機","車號":v.plate,"驗車日":toRoc(v.inspectDate),
-    "起日":toRoc(c.start),"迄日":toRoc(c.end),"強制險到期":exp,"強制險說明":ins,"逾期說明":late};
-  return tpl.replace(/\{([^{}]+)\}/g,(m,k)=>k in map?map[k]:m);
+    "起日":toRoc(c.start),"迄日":toRoc(c.end),"保單起日":toRoc(v.insStart)||"未登錄","強制險到期":exp,
+    "剩餘天數":String(Math.max(0,c.toEnd)),"逾期天數":String(Math.max(0,c.overdue)),"強制險說明":ins,"逾期說明":late};
+  S.fields.forEach(f=>{if(f.name&&!(f.name in map))map[f.name]=f.value});
+  return text.replace(/\{([^{}]+)\}/g,(m,k)=>k in map?map[k]:m);
 }
+const tplById=id=>S.tpls.find(t=>t.id===id)||S.tpls[0];
 
-/* ---------- 儲存層(共用資料庫優先,不可用時退回本機) ---------- */
-const queues=new Map();
-function enqueue(id,fn){
-  const p=(queues.get(id)||Promise.resolve()).then(fn,fn);
-  queues.set(id,p.catch(()=>{}));return p;
+/* ---------- 儲存(存在這個瀏覽器) ---------- */
+function saveLocal(){
+  try{localStorage.setItem(LOCAL_KEY,JSON.stringify({v:[...S.vehicles.values()],tpls:S.tpls,tplId:S.tplId,fields:S.fields}))}
+  catch(e){toast("瀏覽器無法儲存資料，請確認沒有開無痕模式")}
 }
-function saveLocal(){try{localStorage.setItem(LOCAL_KEY,JSON.stringify({v:[...S.vehicles.values()],tpl:S.tpl===DEFAULT_TPL?null:S.tpl}))}catch(e){}}
-function applyPatch(cur,obj){
-  const o=Object.assign({},cur);
-  for(const k in obj){ if(k==="notified")o.notified=Object.assign({},cur.notified||{},obj.notified); else o[k]=obj[k]; }
-  return o;
-}
-function writeErr(e){
-  toast(e&&(e.code==="invalid_argument"||e.code==="not_granted")?"沒有編輯權限，請向管理者要求編輯權限":"儲存失敗，請稍後再試");
+function loadLocal(){
+  try{
+    const r=JSON.parse(localStorage.getItem(LOCAL_KEY)||"null");if(!r)return;
+    (r.v||[]).forEach(v=>{
+      if(v&&v.plate&&v.inspectDate){
+        if(typeof v.insOverride!=="boolean"&&v.insuredDone===true&&!v.insExpiry)v.insOverride=true; // 舊版手動勾選
+        S.vehicles.set(v.plate,v);
+      }});
+    if(Array.isArray(r.tpls)&&r.tpls.length){S.tpls=r.tpls;S.tplId=r.tplId||r.tpls[0].id;S.editId=S.tplId}
+    else if(r.tpl){S.tpls[0].text=r.tpl}
+    if(Array.isArray(r.fields))S.fields=r.fields;
+  }catch(e){}
 }
 function patch(id,obj){
-  const cur=S.vehicles.get(id);if(!cur)return Promise.resolve();
-  if(S.mode!=="db"){S.vehicles.set(id,applyPatch(cur,obj));saveLocal();render();return Promise.resolve()}
-  return enqueue(id,()=>db.doc("vehicles/"+id).update(obj)).catch(writeErr);
-}
-function putDoc(id,doc){
-  if(S.mode!=="db"){S.vehicles.set(id,doc);return Promise.resolve()}
-  return enqueue(id,()=>db.doc("vehicles/"+id).set(doc));
-}
-function removeDoc(id){
-  if(S.mode!=="db"){S.vehicles.delete(id);saveLocal();render();return Promise.resolve()}
-  return enqueue(id,()=>db.doc("vehicles/"+id).delete()).catch(writeErr);
-}
-async function init(){
-  let timer=setTimeout(()=>{if(S.mode==="wait"){toast("資料庫連線較慢，仍在載入…")}},10000);
-  try{ if(window.claude&&claude.use)db=await claude.use("db"); }catch(e){db=null}
-  clearTimeout(timer);
-  if(!db){
-    S.mode="local";
-    try{const r=JSON.parse(localStorage.getItem(LOCAL_KEY)||"null");
-      if(r){(r.v||[]).forEach(v=>S.vehicles.set(v.plate,v)); if(r.tpl)S.tpl=r.tpl;}}catch(e){}
-    render();return;
+  const cur=S.vehicles.get(id);if(!cur)return;
+  const o=Object.assign({},cur);
+  for(const k in obj){
+    if(k==="notified")o.notified=Object.assign({},cur.notified||{},obj.notified);
+    else if(obj[k]===undefined)delete o[k];
+    else o[k]=obj[k];
   }
-  S.mode="db";
-  db.collection("vehicles").onSnapshot(snap=>{
-    const m=new Map();snap.docs.forEach(d=>{const x=d.data();if(x&&x.plate&&x.inspectDate)m.set(d.id,x)});
-    S.vehicles=m;S.loaded=true;render();
-  },e=>{S.mode="local";toast("無法連線共用資料庫");render()});
-  db.doc("settings/template").onSnapshot(s=>{
-    const x=s.exists&&s.data();S.tpl=x&&x.text?x.text:DEFAULT_TPL;if(S.tplDraft===null)render();
-  },()=>{});
+  S.vehicles.set(id,o);saveLocal();render();
 }
 
 /* ---------- 畫面 ---------- */
@@ -379,129 +440,139 @@ function render(){
   const real=localToday();
   if(S.viewDate&&S.viewDate===real)S.viewDate=null;
   TODAY=S.viewDate||real;
-  $("#dateLabel").textContent=S.viewDate?"檢視日期":"今天";
-  $("#todayDate").textContent=rocLong(TODAY)+"（週"+WD[new Date(ut(TODAY)).getUTCDay()]+"）";
-  const vd=$("#viewDate");if(vd.value!==TODAY)vd.value=TODAY;
-  $("#viewNote").hidden=!S.viewDate;
-  $("#todayBtn").hidden=!S.viewDate;
+  $("#realDate").textContent="今天 "+rocLong(real)+"（週"+wdOf(real)+"）";
   const all=[...S.vehicles.values()];
   const pendCount=all.filter(isPending).length;
-  const tabs=$("#tabs");
-  tabs.innerHTML=TABS.map(([id,label])=>'<button class="tab" role="tab" data-act="tab" data-id="'+id+'" aria-selected="'+(S.tab===id&&!S.q)+'">'+label+
+  $("#tabs").innerHTML=TABS.map(([id,label])=>'<button class="tab" role="tab" data-act="tab" data-id="'+id+'" aria-selected="'+(S.tab===id&&!S.q)+'">'+label+
     (id==="today"&&pendCount?'<span class="n">'+pendCount+'</span>':"")+'</button>').join("");
-  const main=$("#main");
   let html="";
-  if(S.q)html+=renderSearch();
-  else if(S.tab==="today")html+=renderToday();
-  else if(S.tab==="all")html+=renderAll();
-  else if(S.tab==="import")html+=renderImport();
-  else html+=renderTpl();
-  main.innerHTML=html;
+  if(S.q)html=renderSearch();
+  else if(S.tab==="today")html=renderToday();
+  else if(S.tab==="all")html=renderAll();
+  else if(S.tab==="import")html=renderImport();
+  else html=renderTpl();
+  $("#main").innerHTML=html;
   renderModal();
-}
-function isPending(v){
-  const c=calc(v);
-  return c.phase!=="before"&&c.phase!=="done"&&!(v.notified&&v.notified[c.roundKey]);
 }
 function chipsHtml(list,countFn){
   const cos=COMPANIES.map(c=>c.id);
   const extra=[...new Set(list.map(v=>v.company).filter(x=>x&&!cos.includes(x)))];
-  const rows=["all",...cos,...extra];
-  return '<div class="chips" role="group" aria-label="公司">'+rows.map(id=>{
+  return '<div class="chips" role="group" aria-label="公司">'+["all",...cos,...extra].map(id=>{
     const n=list.filter(v=>id==="all"||v.company===id).filter(countFn||(()=>true)).length;
     return '<button class="chip" style="--co:'+(id==="all"?"var(--accent)":coColor(id))+'" data-act="co" data-id="'+esc(id)+'" aria-pressed="'+(S.co===id)+'">'+
       (id==="all"?"":'<span class="dot" style="background:'+coColor(id)+'"></span>')+esc(id==="all"?"全部公司":id)+'<span class="cnt">'+n+'</span></button>';
   }).join("")+'</div>';
 }
 function emptyAll(){
-  return '<div class="card empty"><b>還沒有車輛資料</b>到「匯入資料」上傳監理站或公司內部的 Excel 檔，就會自動產生待辦清單。<br><br><button class="btn primary" data-act="tab" data-id="import">前往匯入</button></div>';
+  return '<div class="card empty"><b>還沒有車輛資料</b>先匯入監理站的 Excel 檔，再匯入公司內部的保險、駕駛資料。<br><br><button class="btn primary" data-act="tab" data-id="import">前往匯入</button></div>';
 }
 
+/* --- 今日待辦 --- */
 function taskRow(v){
-  const c=calc(v);
-  const key=c.roundKey;
+  const c=calc(v),key=c.roundKey;
   const done=!!(v.notified&&v.notified[key]);
   const st=c.phase==="over"?"over":(c.phase==="in"&&c.toEnd<=7)?"soon":"in";
-  const id=esc(v.plate);
+  const id=esc(v.plate),ok=insured(v);
   return '<div class="task st-'+st+'">'+
     '<label class="notify-box"><input type="checkbox" data-act="notify" data-id="'+id+'" data-key="'+key+'" '+(done?"checked":"")+' aria-label="已通知"><span>已通知</span></label>'+
     '<div class="main">'+
-      '<div class="line"><span class="plate">'+id+'</span><span class="name'+(v.driver?"":" noname")+'">'+esc(v.driver||"（未填駕駛）")+'</span>'+pill(c)+
-        (c.insExpired?'<span class="pill bad">強制險已過期</span>':"")+'</div>'+
-      '<div class="meta">驗車日 <b>'+toRoc(v.inspectDate)+'</b>　可驗期間 <b>'+toRoc(c.start)+' ~ '+toRoc(c.end)+'</b></div>'+
-      '<div class="meta">強制險到期 <b>'+(toRoc(v.insExpiry)||"—")+'</b>　'+(c.phase==="over"?"逾期通知":"第 "+c.round+" 次通知")+'</div>'+
+      '<div class="line"><span class="plate">'+id+'</span><span class="name'+(v.driver?"":" noname")+'">'+esc(v.driver||"（未填駕駛）")+'</span>'+pill(c)+'</div>'+
+      '<div class="meta">驗車日 <b>'+toRoc(v.inspectDate)+'</b>　可驗 <b>'+toRoc(c.start)+'~'+toRoc(c.end)+'</b>　強制險至 <b>'+(toRoc(v.insExpiry)||"未填")+'</b>'+(c.insExpired&&!ok?' <span class="pill bad">已到期</span>':"")+'</div>'+
       '<div class="line toggles">'+
-        '<label class="chk'+(v.insuredDone?"":" need")+'"><input type="checkbox" data-act="ins" data-id="'+id+'" '+(v.insuredDone?"checked":"")+'>已投保強制險</label>'+
+        '<label class="chk'+(ok?"":" need")+'"><input type="checkbox" data-act="ins" data-id="'+id+'" '+(ok?"checked":"")+'>已投保強制險</label>'+
         '<label class="chk"><input type="checkbox" data-act="insp" data-id="'+id+'" '+(v.inspected?"checked":"")+'>已驗車</label>'+
       '</div></div>'+
     '<div class="act"><button class="btn primary" data-act="msg" data-id="'+id+'">通知訊息</button></div></div>';
 }
-
+function groupsHtml(list){
+  const order=[...COMPANIES.map(c=>c.id),...new Set(list.map(v=>v.company).filter(x=>x&&!COMPANIES.some(c=>c.id===x)))];
+  if(list.some(v=>!v.company))order.push("");
+  return order.map(co=>{
+    const rows=list.filter(v=>(v.company||"")===co);if(!rows.length)return "";
+    return '<section class="group"><div class="gh" style="--co:'+coColor(co)+'">'+esc(co||"未分類")+'<span class="meta">'+rows.length+' 位</span></div>'+
+      '<div class="card">'+rows.map(taskRow).join("")+'</div></section>';
+  }).join("");
+}
 function renderToday(){
   const all=[...S.vehicles.values()];
   if(!all.length)return emptyAll();
+  const real=localToday();
   const scoped=all.filter(v=>S.co==="all"||v.company===S.co);
   const pend=scoped.filter(isPending);
-  const doneToday=scoped.filter(v=>{const c=calc(v);return c.phase!=="done"&&c.notifiedOn===TODAY});
-  const over=pend.filter(v=>calc(v).phase==="over").length;
-  const sortFn=(a,b)=>{const x=calc(a),y=calc(b);
-    const ra=x.phase==="over"?0:1,rb=y.phase==="over"?0:1;
-    return ra-rb||x.toEnd-y.toEnd||a.plate.localeCompare(b.plate)};
-  pend.sort(sortFn);
-  const day=S.viewDate?"當天":"今天";
-  let h='<div class="summary">'+
-    '<div class="stat"><b>'+pend.length+'</b><span>'+day+'還要通知</span></div>'+
-    '<div class="stat ok"><b>'+doneToday.length+'</b><span>'+day+'已通知</span></div>'+
-    '<div class="stat bad"><b>'+over+'</b><span>其中已逾期</span></div></div>';
-  h+=chipsHtml(all,isPending);
-  if(pend.length){
-    h+='<div class="line"><button class="btn small" data-act="copylist">複製待通知名單</button><span class="hint">每 '+INTERVAL+' 天通知一次，驗車完成後自動停止</span></div>';
-    const order=[...COMPANIES.map(c=>c.id),...new Set(pend.map(v=>v.company).filter(x=>x&&!COMPANIES.some(c=>c.id===x)))];
-    if(pend.some(v=>!v.company))order.push("");
-    order.forEach(co=>{
-      const rows=pend.filter(v=>(v.company||"")===co);if(!rows.length)return;
-      h+='<section class="group"><div class="gh" style="--co:'+coColor(co)+'">'+esc(co||"未分類")+'<span class="meta">'+rows.length+' 位</span></div>'+
-        '<div class="card">'+rows.map(v=>taskRow(v)).join("")+'</div></section>';
-    });
+  const doneDay=scoped.filter(v=>{const c=calc(v);return !v.companyCar&&c.phase!=="done"&&c.notifiedOn===TODAY});
+  const over=scoped.filter(isOver);
+  pend.sort((a,b)=>{const x=calc(a),y=calc(b);return (x.phase==="over"?0:1)-(y.phase==="over"?0:1)||x.toEnd-y.toEnd||a.plate.localeCompare(b.plate)});
+  over.sort((a,b)=>calc(b).overdue-calc(a).overdue||a.plate.localeCompare(b.plate));
+  let h='<div class="datebar"><button class="btn" data-act="dprev" aria-label="前一天">◀</button>'+
+    '<div class="dpick"><b>'+rocLong(TODAY)+'（週'+wdOf(TODAY)+'）</b>'+
+    '<input type="date" id="viewDate" value="'+TODAY+'" aria-label="選擇要查看的日期"></div>'+
+    '<button class="btn" data-act="dnext" aria-label="後一天">▶</button>'+
+    (S.viewDate?'<button class="btn primary" data-act="dtoday">回到今天</button><span class="note">預覽中：勾「已通知」會記成這一天</span>':"")+'</div>';
+  const day=S.viewDate?"這天":"今天";
+  const tile=(k,n,label,cls)=>'<button class="stat '+cls+'" data-act="tf" data-id="'+k+'" aria-pressed="'+(S.tf===k)+'"><b>'+n+'</b><span>'+label+'</span></button>';
+  h+='<div class="summary">'+tile("pend",pend.length,day+"待通知","")+tile("done",doneDay.length,day+"已通知","ok")+tile("over",over.length,"已逾期（點開看名單）","bad")+'</div>';
+  h+='<div class="toolbar">'+chipsHtml(all,isPending)+'</div>';
+  let body="";
+  if(S.tf==="over"){
+    body=over.length?groupsHtml(over):'<div class="card empty"><b>沒有逾期的車輛</b>目前沒有超過驗車期限、又還沒驗車的車。</div>';
+  }else if(S.tf==="done"){
+    body=doneDay.length?groupsHtml(doneDay):'<div class="card empty"><b>'+day+'還沒有已通知的車輛</b></div>';
   }else{
-    h+='<div class="card empty"><b>'+day+'沒有需要通知的司機</b>'+(doneToday.length?day+"的通知都完成了。":"目前沒有已進入驗車期間的車輛。")+'</div>';
+    body=pend.length?groupsHtml(pend):'<div class="card empty"><b>'+day+'沒有需要通知的司機</b>'+(doneDay.length?"通知都完成了。":"目前沒有已進入驗車期間的車輛。")+'</div>';
   }
-  if(doneToday.length){
-    h+='<section class="group"><div class="gh" style="--co:var(--ok-solid)">'+day+'已通知<span class="meta">'+doneToday.length+' 位</span></div><div class="card">'+doneToday.map(v=>taskRow(v)).join("")+'</div></section>';
-  }
-  const soon=scoped.filter(v=>{const c=calc(v);return c.phase!=="done"&&c.nextDue>TODAY&&c.nextDue<=addDays(TODAY,7)}).sort((a,b)=>calc(a).nextDue.localeCompare(calc(b).nextDue));
-  if(soon.length){
-    h+='<div><button class="btn" data-act="soon" aria-expanded="'+S.soonOpen+'">未來 7 天要通知（'+soon.length+' 位）'+(S.soonOpen?" ▴":" ▾")+'</button></div>';
-    if(S.soonOpen)h+='<div class="card">'+
-      soon.map(v=>{const c=calc(v);return '<div class="task" style="grid-template-columns:minmax(0,1fr) auto"><div class="line"><span class="plate">'+esc(v.plate)+'</span><span class="name'+(v.driver?"":" noname")+'">'+esc(v.driver||"（未填駕駛）")+'</span><span class="meta"><span class="dot" style="background:'+coColor(v.company)+'"></span> '+esc(v.company||"")+'</span></div><div class="meta">'+toRoc(c.nextDue)+'（'+diff(TODAY,c.nextDue)+' 天後）</div></div>'}).join("")+'</div>';
-  }
+  h+=body;
+  const soon=scoped.filter(v=>{if(v.companyCar)return false;const c=calc(v);return c.phase!=="done"&&c.nextDue>TODAY&&c.nextDue<=addDays(TODAY,7)}).sort((a,b)=>calc(a).nextDue.localeCompare(calc(b).nextDue));
+  h+='<div class="line more">'+(pend.length&&S.tf==="pend"?'<button class="btn small" data-act="copylist">複製待通知名單</button>':"")+
+    (soon.length?'<button class="btn small" data-act="soon" aria-expanded="'+S.soonOpen+'">未來 7 天要通知（'+soon.length+' 位）'+(S.soonOpen?" ▴":" ▾")+'</button>':"")+'</div>';
+  if(soon.length&&S.soonOpen)h+='<div class="card">'+soon.map(v=>{const c=calc(v);
+    return '<div class="task soonrow"><div class="line"><span class="plate">'+esc(v.plate)+'</span><span class="name'+(v.driver?"":" noname")+'">'+esc(v.driver||"（未填駕駛）")+'</span><span class="meta"><span class="dot" style="background:'+coColor(v.company)+'"></span> '+esc(v.company||"")+'</span></div><div class="meta">'+toRoc(c.nextDue)+'（'+diff(TODAY,c.nextDue)+' 天後）</div></div>'}).join("")+'</div>';
   return h;
 }
 
+/* --- 車輛總表 --- */
+function matchSf(v,sf){
+  const c=calc(v);
+  switch(sf){
+    case "over":return c.phase==="over";
+    case "soon":return c.phase==="in"&&c.toEnd<=7;
+    case "in":return c.phase==="in";
+    case "before":return c.phase==="before";
+    case "done":return c.phase==="done";
+    case "needIns":return !v.companyCar&&c.phase!=="done"&&!insured(v);
+    case "noIns":return !v.insExpiry;
+    case "noDriver":return !v.driver&&!v.companyCar;
+    case "car":return !!v.companyCar;
+    default:return true;
+  }
+}
 function tableRows(list){
   list=list.slice().sort((a,b)=>(a.inspected-b.inspected)||a.inspectDate.localeCompare(b.inspectDate)||a.plate.localeCompare(b.plate));
   return list.map(v=>{
-    const c=calc(v);const id=esc(v.plate);
+    const c=calc(v);const id=esc(v.plate),ok=insured(v),src=insSrc(v);
     return '<tr>'+
-      '<td data-label="車號"><span class="plate">'+id+'</span><div class="meta"><span class="dot" style="background:'+coColor(v.company)+'"></span> '+esc(v.company||"未分類")+'</div></td>'+
-      '<td data-label="駕駛"><input type="text" class="driver" data-act="driver" data-id="'+id+'" value="'+esc(v.driver)+'" placeholder="駕駛姓名" aria-label="駕駛姓名"></td>'+
-      '<td data-label="強制險到期日"><input type="text" class="roc" data-act="exp" data-id="'+id+'" value="'+toRoc(v.insExpiry)+'" placeholder="待匯入" aria-label="強制險到期日"></td>'+
+      '<td data-label="車號"><span class="plate">'+id+'</span><div class="meta"><span class="dot" style="background:'+coColor(v.company)+'"></span> '+esc(v.company||"未分類")+(v.companyCar?' <span class="tag int">公司車</span>':"")+'</div></td>'+
+      '<td data-label="駕駛"><input type="text" class="driver" data-act="driver" data-id="'+id+'" value="'+esc(v.driver)+'" placeholder="'+(v.companyCar?"公司車":"駕駛姓名")+'" aria-label="駕駛姓名">'+
+        '<label class="mini"><input type="checkbox" data-act="car" data-id="'+id+'" '+(v.companyCar?"checked":"")+'>公司車</label></td>'+
+      '<td data-label="保單起日"><input type="text" class="roc" data-act="istart" data-id="'+id+'" value="'+toRoc(v.insStart)+'" placeholder="'+(v.insExpiry?"（未填）":"例 115/2/3")+'" aria-label="保單起日">'+
+        '<div class="meta">'+(v.insExpiry?"迄 <b>"+toRoc(v.insExpiry)+"</b>"+(c.insExpired?' <span class="pill bad">已到期</span>':""):"尚無保單資料")+'</div></td>'+
       '<td class="mono" data-label="驗車日">'+toRoc(v.inspectDate)+'<div class="meta">'+toRoc(c.start)+' ~ '+toRoc(c.end)+'</div></td>'+
-      '<td class="c" data-label="已投保強制險"><input type="checkbox" data-act="ins" data-id="'+id+'" '+(v.insuredDone?"checked":"")+' aria-label="已投保強制險">'+(c.insExpired?' <span class="pill bad">過期</span>':"")+'</td>'+
-      '<td class="c" data-label="已驗車"><input type="checkbox" data-act="insp" data-id="'+id+'" '+(v.inspected?"checked":"")+' aria-label="已驗車"></td>'+
       '<td data-label="狀態">'+pill(c)+'</td>'+
-      '<td><button class="btn small" data-act="msg" data-id="'+id+'">訊息</button> '+
+      '<td class="c" data-label="已投保強制險"><input type="checkbox" data-act="ins" data-id="'+id+'" '+(ok?"checked":"")+' aria-label="已投保強制險">'+(src?'<div class="meta">'+src+'</div>':"")+'</td>'+
+      '<td class="c" data-label="已驗車"><input type="checkbox" data-act="insp" data-id="'+id+'" '+(v.inspected?"checked":"")+' aria-label="已驗車"></td>'+
+      '<td class="ops"><button class="btn small" data-act="msg" data-id="'+id+'">訊息</button> '+
       '<button class="btn small danger" data-act="del" data-id="'+id+'">'+(S.delArm===v.plate?"確定刪除？":"刪除")+'</button></td></tr>';
   }).join("");
 }
 function tableHtml(list){
-  return '<div class="tablebox"><table><thead><tr><th>車號 / 公司</th><th>駕駛</th><th>強制險到期日</th><th>驗車日 / 可驗期間</th><th style="text-align:center">已投保<br>強制險</th><th style="text-align:center">已驗車</th><th>狀態</th><th></th></tr></thead><tbody>'+tableRows(list)+'</tbody></table></div>';
+  return '<div class="tablebox"><table><thead><tr><th>車號 / 公司</th><th>駕駛</th><th>強制險保單</th><th>驗車日 / 可驗期間</th><th>狀態</th><th style="text-align:center">已投保</th><th style="text-align:center">已驗車</th><th></th></tr></thead><tbody>'+tableRows(list)+'</tbody></table></div>';
 }
 function renderAll(){
   const all=[...S.vehicles.values()];
   if(!all.length)return emptyAll();
-  const list=all.filter(v=>S.co==="all"||v.company===S.co);
-  return chipsHtml(all)+'<div class="hint">駕駛姓名與強制險到期日可直接在表格內修改。修改強制險到期日後，若到期日晚於驗車日，系統會自動勾選「已投保」。</div>'+tableHtml(list);
+  const list=all.filter(v=>(S.co==="all"||v.company===S.co)&&matchSf(v,S.sf));
+  return '<div class="toolbar">'+chipsHtml(all)+
+    '<label class="sfbox">狀態 <select id="sf" data-act="sf" aria-label="依狀態篩選">'+SF.map(([k,l])=>'<option value="'+k+'"'+(S.sf===k?" selected":"")+'>'+l+'（'+all.filter(v=>(S.co==="all"||v.company===S.co)&&matchSf(v,k)).length+'）</option>').join("")+'</select></label></div>'+
+    (list.length?tableHtml(list):'<div class="card empty"><b>沒有符合的車輛</b>換一個公司或狀態試試。</div>');
 }
 function renderSearch(){
   const k=normKey(S.q),raw=S.q.trim();
@@ -517,43 +588,74 @@ function importCtx(){
   S.staged.forEach(f=>{if(!f.error)f.rows.forEach(r=>{if(r.inspectDate)dated.add(normKey(r.plate))})});
   return {idx:makeIdx(S.vehicles),dated};
 }
+function rowKnown(r,ctx){const k=normKey(r.plate);return !!(r.inspectDate||ctx.idx.has(k)||ctx.dated.has(k))}
 function importStats(f,ctx){
-  let add=0,renew=0,same=0,upd=0,skip=0;
+  let add=0,renew=0,same=0,upd=0;const miss=[];
   f.rows.forEach(r=>{
     const k=normKey(r.plate),id=ctx.idx.get(k),o=id&&S.vehicles.get(id);
     if(r.inspectDate){ if(!o)add++; else if(o.inspectDate!==r.inspectDate)renew++; else same++ }
-    else if(o||ctx.dated.has(k))upd++; else skip++;
+    else if(o||ctx.dated.has(k))upd++; else miss.push(r);
   });
-  return {add,renew,same,upd,skip};
+  return {add,renew,same,upd,miss};
 }
 function needsCo(f,ctx){
   return !f.error&&!f.company&&f.rows.some(r=>r.inspectDate&&!r.company&&!ctx.idx.has(normKey(r.plate)));
 }
+function needsConfirm(f){return !f.error&&f.hasIns&&!f.confirmed}
+function previewTable(f,ctx){
+  return '<div class="ptable"><table><thead><tr><th>公司</th><th>車牌</th><th>駕駛</th><th>險種</th><th>保單起日</th><th>保單迄日（起日＋1年）</th><th>對應車輛</th></tr></thead><tbody>'+
+    f.rows.map(r=>{
+      const known=rowKnown(r,ctx);
+      const kindOk=r.kind&&/強制/.test(r.kind);
+      return '<tr class="'+(known?"":"miss")+'"><td>'+esc(r.company||f.company||"")+'</td><td class="mono">'+esc(r.plate)+'</td><td>'+(r.companyCar?'<span class="tag int">公司車</span>':esc(r.driver))+'</td>'+
+        '<td>'+(r.kind?(kindOk?'<span class="pill ok">'+esc(r.kind)+'</span>':'<span class="pill idle">'+esc(r.kind)+'</span>'):'—')+'</td>'+
+        '<td class="mono">'+(toRoc(r.insStart)||"—")+'</td>'+
+        '<td class="mono">'+(toRoc(r.insExpiry)||"—")+(r.endFile&&r.insExpiry&&r.endFile!==r.insExpiry?' <span class="pill warn" title="檔案內的迄日是 '+toRoc(r.endFile)+'">與檔案不同</span>':"")+'</td>'+
+        '<td>'+(known?(r.inspectDate?"新增":"✓"):'<b class="badtxt">找不到車輛</b>')+'</td></tr>';
+    }).join("")+'</tbody></table></div>';
+}
 function renderImport(){
   const ctx=importCtx();
   let h='<div class="drop" id="drop" tabindex="0" role="button" data-act="pick"><b>把 Excel 檔拖到這裡，或點這裡選檔案</b>'+
-    '<div class="hint" style="margin-top:.4rem">監理站下載的 xls、公司內部的車輛／駕駛／強制險表格都可以，可一次選多個。<br>'+
-    '系統會自動找出「車牌（車號）」「姓名（駕駛）」「強制險到期日」「驗車日」欄位，公司別依檔名判斷（含「錢比」「耐斯」「金牌」「皇冠」）。</div>'+
+    '<div class="hint" style="margin-top:.4rem">可一次選多個：監理站下載的 xls，以及公司內部的保險／駕駛表。<br>公司別依檔名或「公司」欄判斷（含「錢比」「耐斯」「金牌」「皇冠」）。</div>'+
     '<input type="file" id="fileIn" multiple accept=".xls,.xlsx,.csv" hidden></div>';
   if(S.importMsg)h+='<div class="notice">'+esc(S.importMsg)+'</div>';
+  if(S.unmatched.length){
+    h+='<div class="card warnbox"><div class="line"><b>找不到對應車輛的車牌（'+S.unmatched.length+'）</b><button class="btn small" data-act="copyunm">複製</button><button class="btn small" data-act="clearunm">關閉</button></div>'+
+      '<div class="hint">這些車在監理站資料裡沒有（可能還沒到驗車期間，或車牌不同）。先匯入該車的監理站資料，再匯入一次內部資料即可。</div>'+
+      '<div class="plates">'+S.unmatched.map(u=>'<span class="plate">'+esc(u.plate)+'</span>'+(u.driver?'<span class="hint">'+esc(u.driver)+'</span>':"")).join("")+'</div></div>';
+  }
   if(S.staged.length){
     const rowsTotal=S.staged.reduce((n,f)=>n+(f.error?0:f.rows.length),0);
     h+='<div class="card">'+S.staged.map((f,i)=>{
       const st=f.error?null:importStats(f,ctx);
       const need=needsCo(f,ctx);
-      const parts=st?[st.add?'新增 '+st.add:'',st.renew?'新週期 '+st.renew:'',st.same?'無變動 '+st.same:'',st.upd?'更新駕駛／強制險 '+st.upd:'',st.skip?'<b>略過 '+st.skip+'（資料裡找不到這台車）</b>':'',f.skipped?'略過 '+f.skipped+' 列（日期無法判讀）':''].filter(Boolean).join(' · '):'';
-      return '<div class="file"><div class="fname">'+esc(f.name)+
-        (f.error?'<div class="hint" style="color:var(--bad)">'+esc(f.error)+'</div>':
-          '<div class="hint"><span class="tag'+(f.hasInsp?'':' int')+'">'+(f.hasInsp?'監理站資料（有驗車日）':'內部資料（更新駕駛、強制險）')+'</span> '+f.rows.length+' 筆</div>'+
-          '<div class="hint">辨識到的欄位：'+f.cols.map(c=>esc(c[0])+'←「'+esc(c[1])+'」').join('、')+'</div>'+
-          '<div class="hint">'+parts+'</div>')+'</div>'+
+      const parts=st?[st.add?'新增 '+st.add:'',st.renew?'新週期 '+st.renew:'',st.same?'無變動 '+st.same:'',st.upd?'更新駕駛／強制險 '+st.upd:'',f.skipped?'略過 '+f.skipped+' 列（日期無法判讀）':''].filter(Boolean).join(' · '):'';
+      let detail="";
+      if(f.error)detail='<div class="hint badtxt">'+esc(f.error)+'</div>';
+      else{
+        detail='<div class="hint"><span class="tag'+(f.hasInsp?'':' int')+'">'+(f.hasInsp?'監理站資料（有驗車日）':'內部資料（更新駕駛、強制險）')+'</span> '+f.rows.length+' 筆　'+parts+'</div>'+
+          '<div class="hint">辨識到的欄位：'+f.cols.map(c=>esc(c[0])+'←「'+esc(c[1])+'」').join('、')+'</div>';
+        if(f.hasIns){
+          detail+='<div class="kindbox '+(f.kindMissing?"bad":"")+'">'+
+            (f.kindMissing?'<b>找不到「險種」欄位</b>，無法確認保單是強制險。請確認這份檔案的保單日期就是強制險。':
+              '<b>險種確認</b>：強制險 <b>'+f.nComp+'</b> 筆'+(f.nOther?'，其他險種（如第三人責任險）略過、不會匯入 '+f.nOther+' 筆':"")+(f.nNone?'，沒有強制險保單 '+f.nNone+' 筆':"")+'。')+
+            '<br>保單迄日＝保單起日＋1 年（例：115/2/3 → 116/2/3）。'+(f.nDiff?'<span class="pill warn">有 '+f.nDiff+' 筆和檔案內迄日不同，以起日推算為準</span>':"")+'</div>'+
+            '<details class="pdet" open><summary>檢查每一筆（'+f.rows.length+' 筆）</summary>'+previewTable(f,ctx)+'</details>'+
+            '<label class="confirm"><input type="checkbox" data-act="confirm" data-i="'+i+'" '+(f.confirmed?"checked":"")+'> 我已確認：險種是強制險、迄日正確，可以匯入</label>';
+        }else if(st&&st.miss.length){
+          detail+='<div class="kindbox bad"><b>找不到對應車輛 '+st.miss.length+' 筆</b>：'+st.miss.map(r=>esc(r.plate)).join("、")+'</div>';
+        }
+        if(f.hasIns&&st&&st.miss.length)detail+='<div class="kindbox bad"><b>找不到對應車輛 '+st.miss.length+' 筆</b>：'+st.miss.map(r=>esc(r.plate)).join("、")+'（匯入時會略過）</div>';
+      }
+      return '<div class="file"><div class="fname">'+esc(f.name)+detail+'</div>'+
         (f.error?'':'<label class="hint">公司 <select data-act="fco" data-i="'+i+'">'+
           '<option value="">'+(need?'請選擇公司':(f.mixed?'依檔案內公司別欄位':'自動（沿用原本公司）'))+'</option>'+
           COMPANIES.map(c=>'<option '+(f.company===c.id?"selected":"")+'>'+c.id+'</option>').join("")+'</select></label>')+
         '<button class="btn small" data-act="fdel" data-i="'+i+'">移除</button></div>';
     }).join("")+'</div>'+
-    '<div class="line"><button class="btn primary" data-act="commit" '+(S.staged.some(f=>needsCo(f,ctx))||!rowsTotal?"disabled":"")+'>匯入 '+rowsTotal+' 筆資料</button>'+
-    '<span class="hint">同車號會更新；驗車日換成新一年時，已驗車、已通知的勾選會自動重設。車牌有沒有 - 符號都能對上。</span></div>';
+    '<div class="line"><button class="btn primary" data-act="commit" '+(S.staged.some(f=>needsCo(f,ctx)||needsConfirm(f))||!rowsTotal?"disabled":"")+'>匯入 '+rowsTotal+' 筆資料</button>'+
+    (S.staged.some(needsConfirm)?'<span class="hint badtxt">請先勾選上方「我已確認」</span>':'<span class="hint">同車號會更新；驗車日換成新一年時，已驗車、已通知的勾選會自動重設。</span>')+'</div>';
   }
   h+='<h2 style="margin-top:.4rem">備份與匯出</h2><div class="card" style="padding:1rem;display:flex;flex-direction:column;gap:.7rem">'+
     '<div class="hint">資料只存在這台裝置的瀏覽器裡。換電腦或清除瀏覽器資料前，請先備份，之後用「還原備份」讀回。</div>'+
@@ -561,33 +663,54 @@ function renderImport(){
     '<button class="btn small" data-act="bkpick">還原備份</button>'+
     '<button class="btn small" data-act="xlsexport">匯出總表 (.xlsx)</button>'+
     '<input type="file" id="bkIn" accept=".json,application/json" hidden></div></div>';
-  h+='<h2 style="margin-top:.4rem">手動新增車輛</h2><form class="card form" id="addForm">'+
+  h+='<details class="card addbox"><summary>手動新增車輛</summary><form class="form" id="addForm">'+
     '<label>公司<select id="afCo">'+COMPANIES.map(c=>'<option>'+c.id+'</option>').join("")+'</select></label>'+
     '<label>車號<input type="text" id="afPlate" placeholder="RFT-0000" autocomplete="off"></label>'+
     '<label>駕駛姓名<input type="text" id="afDriver" autocomplete="off"></label>'+
-    '<label>強制險到期日<input type="text" id="afExp" placeholder="選填，例如 116/12/7" autocomplete="off"></label>'+
+    '<label>強制險保單起日<input type="text" id="afStart" placeholder="選填，例如 115/2/3" autocomplete="off"></label>'+
     '<label>驗車日<input type="text" id="afInsp" placeholder="115/12/7" autocomplete="off"></label>'+
-    '<button class="btn primary" type="submit">新增</button></form>';
+    '<button class="btn primary" type="submit">新增</button></form></details>';
   return h;
 }
 function detectCo(text){
   for(const c of COMPANIES)if(c.keys.some(k=>String(text||"").includes(k)))return c.id;
   return "";
 }
+const cellStr=c=>c==null?"":String(c).trim();
 /* 依標題文字找欄位:監理站與內部資料的欄位名稱不一定相同,所以每種欄位都接受多種叫法 */
 function mapCols(H){
   const find=(re,not)=>H.findIndex(h=>re.test(h)&&!(not&&not.test(h)));
   const plate=find(/車號|車牌|牌照/);
-  const insp=find(/定檢日|驗車日|檢驗日|驗車期限|定期檢驗|下次.*(檢|驗)/,/起|迄|保養|保險|強制/);
+  const insp=find(/定檢日|驗車日|檢驗日|驗車期限|定期檢驗|下次.*(檢|驗)/,/起|迄|保養|保險|保單|強制/);
   let driver=find(/駕駛|司機/,/公司/);
   if(driver<0)driver=find(/姓名|承租人|使用人|負責人|員工/,/公司|保險|車主/);
-  const insC=H.map((h,i)=>i).filter(i=>/強制|保險/.test(H[i])&&!/公司|保費|金額|任意|第三|險種|種類|號|編號/.test(H[i]));
+  const insC=H.map((h,i)=>i).filter(i=>/強制|保險/.test(H[i])&&!/公司|保費|金額|任意|第三|險種|種類|號|編號|進度|付款/.test(H[i]));
   let ins=insC.find(i=>/迄|到期|止|期限|末/.test(H[i]));
-  if(ins==null)ins=insC.find(i=>!/起|開始|生效/.test(H[i]));
-  if(ins==null)ins=insC.length?insC[0]:-1;
+  if(ins==null)ins=-1;
   const co=find(/公司|車行|所屬|單位/,/保險/);
   const status=find(/狀態/);
   return {plate,insp,driver,ins,co,status};
+}
+/* 保單欄位組:每個「險種」欄後面接著的「保單起日」「保單迄日」算同一組 */
+function policyGroups(H){
+  const noV=/驗車|檢驗|定檢/;
+  const isStart=h=>/(保單|保險|強制險?|投保).*(起|生效)|起保/.test(h)&&!noV.test(h);
+  const isEnd=h=>/(保單|保險|強制險?).*(迄|訖|止|到期|屆滿)/.test(h)&&!noV.test(h);
+  const kinds=H.map((h,i)=>/險種|保險種類|保單種類/.test(h)?i:-1).filter(i=>i>=0);
+  const starts=H.map((h,i)=>isStart(h)?i:-1).filter(i=>i>=0);
+  const ends=H.map((h,i)=>isEnd(h)?i:-1).filter(i=>i>=0);
+  if(!starts.length)return [];
+  const gs=[];
+  if(kinds.length){
+    kinds.forEach((k,ki)=>{
+      const next=ki+1<kinds.length?kinds[ki+1]:1e9;
+      const s=starts.find(i=>i>k&&i<next);if(s==null)return;
+      const e=ends.find(i=>i>s&&i<next);
+      gs.push({kind:k,start:s,end:e==null?-1:e});
+    });
+  }
+  if(!gs.length){const e=ends.find(i=>i>starts[0]);gs.push({kind:-1,start:starts[0],end:e==null?-1:e})}
+  return gs;
 }
 async function readWb(file){
   const buf=await file.arrayBuffer();
@@ -600,7 +723,8 @@ async function readWb(file){
   return XLSX.read(buf,{type:"array"});
 }
 async function readFile(file){
-  const out={name:file.name,rows:[],skipped:0,company:detectCo(file.name),mixed:false,error:"",hasInsp:false,cols:[]};
+  const out={name:file.name,rows:[],skipped:0,company:detectCo(file.name),mixed:false,error:"",hasInsp:false,hasIns:false,
+    kindMissing:false,confirmed:false,nComp:0,nOther:0,nNone:0,nDiff:0,cols:[]};
   try{
     const wb=await readWb(file);
     let foundHeader=false;
@@ -611,15 +735,22 @@ async function readFile(file){
       const H=aoa[hi].map(x=>String(x).replace(/\s+/g,""));
       const ci=mapCols(H);
       if(ci.plate<0)continue;
+      const pg=policyGroups(H);
       foundHeader=true;
       if(!out.cols.length){
         out.cols=[["車牌",H[ci.plate]]];
         if(ci.driver>=0)out.cols.push(["駕駛",H[ci.driver]]);
-        if(ci.ins>=0)out.cols.push(["強制險到期",H[ci.ins]]);
+        if(pg.length){
+          const g0=pg.find(g=>g.kind>=0);
+          if(g0)out.cols.push(["險種",H[g0.kind]]);
+          out.cols.push(["保單起日",H[pg[0].start]]);
+          if(pg[0].end>=0)out.cols.push(["保單迄日(核對用)",H[pg[0].end]]);
+        }else if(ci.ins>=0)out.cols.push(["強制險到期",H[ci.ins]]);
         if(ci.insp>=0)out.cols.push(["驗車日",H[ci.insp]]);
         if(ci.co>=0)out.cols.push(["公司",H[ci.co]]);
       }
       if(ci.insp>=0)out.hasInsp=true;
+      if(pg.length){out.hasIns=true;if(!pg.some(g=>g.kind>=0))out.kindMissing=true}
       for(const r of aoa.slice(hi+1)){
         const plate=String(r[ci.plate]||"").trim().toUpperCase().replace(/\s/g,"");
         if(!plate)continue;
@@ -632,8 +763,27 @@ async function readFile(file){
         }
         const co=ci.co>=0?detectCo(r[ci.co]):"";
         if(co)out.mixed=true;
-        out.rows.push({plate,inspectDate,company:co,driver:ci.driver>=0?String(r[ci.driver]||"").trim():"",
-          insExpiry:ci.ins>=0?parseDate(r[ci.ins]):"",status:ci.status>=0?String(r[ci.status]||"").trim():""});
+        let insStart="",insExpiry="",endFile="",kind="";
+        if(pg.length){
+          let g=null;
+          if(out.kindMissing)g=pg[0];
+          else{
+            g=pg.find(x=>x.kind>=0&&/強制/.test(cellStr(r[x.kind])))||null;
+            if(!g){const other=pg.map(x=>cellStr(r[x.kind])).find(Boolean);kind=other||"";}
+          }
+          if(g){
+            kind=g.kind>=0?cellStr(r[g.kind]):"";
+            insStart=parseDate(r[g.start]);
+            if(g.end>=0)endFile=parseDate(r[g.end]);
+            if(insStart){insExpiry=addMonths(insStart,12);if(endFile&&endFile!==insExpiry)out.nDiff++}
+            else if(endFile)insExpiry=endFile;
+            if(insStart||endFile)out.nComp++;else out.nNone++;
+          }else if(kind)out.nOther++;else out.nNone++;
+        }else if(ci.ins>=0){insExpiry=parseDate(r[ci.ins])}
+        const dv=ci.driver>=0?cellStr(r[ci.driver]):"";
+        const car=/公司車/.test(dv);
+        out.rows.push({plate,inspectDate,company:co,driver:car?"":dv,companyCar:car,kind,insStart,insExpiry,endFile,
+          status:ci.status>=0?cellStr(r[ci.status]):""});
       }
     }
     if(!foundHeader){out.error="找不到標題列。檔案需要有「車牌」或「車號」欄位（再加上姓名、強制險或驗車日欄位）。";return out}
@@ -648,60 +798,73 @@ async function addFiles(files){
   for(const f of files)S.staged.push(await readFile(f));
   render();
 }
-/* 合併一列資料。work 是工作中的車輛表、idx 是「去掉 - 的車牌 → 原車牌」對照。
-   內部資料沒有驗車日,只能更新已存在的車(或同批匯入的監理站車輛),找不到就回傳 null。 */
+/* 合併一列資料。內部資料沒有驗車日,只能更新已存在的車(或同批匯入的監理站車輛),找不到就回傳 null。 */
 function mergeRow(r,co,work,idx){
   const id=(idx&&idx.get(normKey(r.plate)))||r.plate;
   const old=work.get(id);
   if(!old&&!r.inspectDate)return null;
-  const doc=old?Object.assign({},old):{plate:id,driver:"",insExpiry:"",insuredDone:false,inspected:false,notified:{}};
+  const doc=old?Object.assign({},old):{plate:id,driver:"",insStart:"",insExpiry:"",inspected:false,notified:{}};
   doc.plate=id;
   doc.company=r.company||co||doc.company||"";
   if(r.driver)doc.driver=r.driver;
-  const expChanged=r.insExpiry&&r.insExpiry!==doc.insExpiry;
-  if(r.insExpiry)doc.insExpiry=r.insExpiry;
+  if(r.companyCar)doc.companyCar=true;
+  if(r.insExpiry){
+    const changed=r.insExpiry!==doc.insExpiry||(r.insStart&&r.insStart!==doc.insStart);
+    if(r.insStart)doc.insStart=r.insStart;
+    doc.insExpiry=r.insExpiry;
+    if(changed)delete doc.insOverride; // 保單有更新,重新自動判斷(迄日晚於驗車日就自動勾選已投保)
+  }
   const renew=!old||(r.inspectDate&&old.inspectDate!==r.inspectDate);
   if(r.inspectDate)doc.inspectDate=r.inspectDate;
   if(r.status)doc.status=r.status;
-  if(renew){doc.inspected=false;doc.notified={};doc.insuredDone=!!doc.insExpiry&&doc.insExpiry>=doc.inspectDate}
-  else if(expChanged)doc.insuredDone=doc.insExpiry>=doc.inspectDate;
+  if(renew){doc.inspected=false;doc.notified={};delete doc.insOverride}
+  delete doc.insuredDone;
   return doc;
 }
-async function commitImport(){
+function commitImport(){
   const work=new Map(S.vehicles),idx=makeIdx(work);
   const jobs=[];
-  S.staged.forEach(f=>{if(!f.error)f.rows.forEach(r=>jobs.push({r,co:f.company}))});
+  S.staged.forEach(f=>{if(!f.error)f.rows.forEach(r=>jobs.push({r,co:f.company,file:f.name}))});
   jobs.sort((a,b)=>(a.r.inspectDate?0:1)-(b.r.inspectDate?0:1)); // 有驗車日的先處理,內部資料才對得到車
-  const touched=new Set();let added=0,skipped=0;
-  jobs.forEach(({r,co})=>{
+  const touched=new Set(),unm=new Map();let added=0;
+  jobs.forEach(({r,co,file})=>{
     const known=idx.has(normKey(r.plate));
     const doc=mergeRow(r,co,work,idx);
-    if(!doc){skipped++;return}
+    if(!doc){if(!unm.has(r.plate))unm.set(r.plate,{plate:r.plate,driver:r.driver||(r.companyCar?"公司車":""),file});return}
     if(!known)added++;
     work.set(doc.plate,doc);idx.set(normKey(doc.plate),doc.plate);touched.add(doc.plate);
   });
-  let n=0;const total=touched.size;
-  try{
-    for(const id of touched){await putDoc(id,work.get(id));n++;
-      if(n%10===0)toast("匯入中 "+n+" / "+total)}
-  }catch(e){writeErr(e);return}
-  if(S.mode!=="db"){saveLocal()}
+  S.vehicles=work;
+  saveLocal();
+  S.unmatched=[...unm.values()];
   S.staged=[];
-  S.importMsg="已匯入 "+n+" 台車（新增 "+added+"、更新 "+(n-added)+"）"+(skipped?"；另有 "+skipped+" 筆找不到對應車輛，已略過（請先匯入監理站資料）":"")+"。";
-  S.tab="today";
-  try{localStorage.setItem("vi_tab","today")}catch(e){}
-  render();toast("匯入完成，共 "+n+" 台");
+  S.importMsg="已匯入 "+touched.size+" 台車（新增 "+added+"、更新 "+(touched.size-added)+"）"+(S.unmatched.length?"；有 "+S.unmatched.length+" 筆找不到對應車輛，已略過，名單在下方。":"。");
+  S.tab=S.unmatched.length?"import":"today";
+  try{localStorage.setItem("vi_tab",S.tab)}catch(e){}
+  render();toast("匯入完成，共 "+touched.size+" 台");
 }
 
 /* ---------- 訊息範本 ---------- */
+function curDraft(){
+  const t=tplById(S.editId);
+  if(!S.tplDraft||S.tplDraft.id!==t.id)S.tplDraft={id:t.id,name:t.name,text:t.text};
+  return S.tplDraft;
+}
 function renderTpl(){
-  const text=S.tplDraft!==null?S.tplDraft:S.tpl;
-  const sample=[...S.vehicles.values()][0];
-  return '<div class="card" style="padding:1.1rem;display:flex;flex-direction:column;gap:.8rem">'+
-    '<h2>通知訊息範本</h2><textarea id="tplText" aria-label="通知訊息範本">'+esc(text)+'</textarea>'+
-    '<div class="hint">可用欄位：<code>{公司}</code> <code>{駕駛}</code> <code>{車號}</code> <code>{驗車日}</code> <code>{起日}</code> <code>{迄日}</code> <code>{強制險到期}</code> <code>{強制險說明}</code> <code>{逾期說明}</code>。<br>「強制險說明」會依是否已投保自動換句子；「逾期說明」只在超過驗車期限時出現。</div>'+
-    '<div class="line"><button class="btn primary" data-act="tplsave">儲存範本</button><button class="btn" data-act="tplreset">還原預設</button></div></div>'+
-    (sample?'<h2>預覽（'+esc(sample.plate)+'）</h2><div class="card" style="padding:1rem;white-space:pre-wrap">'+esc(buildMsg(sample,text))+'</div>':"");
+  const t=tplById(S.editId),d=curDraft();
+  const sample=[...S.vehicles.values()].find(v=>!v.companyCar&&v.driver)||[...S.vehicles.values()][0];
+  const fields=[...BUILTIN_FIELDS,...S.fields.map(f=>f.name).filter(Boolean)];
+  return '<div class="tplbar">'+S.tpls.map(x=>'<button class="chip" data-act="tpledit" data-id="'+x.id+'" aria-pressed="'+(x.id===t.id)+'">'+esc(x.name)+(x.id===S.tplId?' <span class="pill ok">預設</span>':"")+'</button>').join("")+
+    '<button class="chip" data-act="tpladd">＋ 新增範本</button></div>'+
+    '<div class="card editor"><label class="fld">範本名稱<input type="text" id="tplName" value="'+esc(d.name)+'"></label>'+
+    '<label class="fld">訊息內容<textarea id="tplText" aria-label="訊息內容">'+esc(d.text)+'</textarea></label>'+
+    '<div><div class="hint">點一下欄位，會插入到游標位置：</div><div class="chips fchips">'+fields.map(f=>'<button class="chip small" data-act="fins" data-f="'+esc(f)+'">{'+esc(f)+'}</button>').join("")+'</div></div>'+
+    '<div class="line"><button class="btn primary" data-act="tplsave">儲存</button><button class="btn" data-act="tpldef">設為預設</button><button class="btn" data-act="tpldup">複製一份</button>'+
+    (S.tpls.length>1?'<button class="btn danger" data-act="tpldel">刪除</button>':"")+'</div></div>'+
+    '<h2>自訂欄位</h2><div class="card editor"><div class="hint">自己加欄位，例如「聯絡電話」「驗車地點」。加好後在上面點選插入，或直接在範本寫 {欄位名稱}。內建欄位名稱不能重複使用。</div>'+
+    (S.fields.length?'<div class="cfs">'+S.fields.map((f,i)=>'<div class="cf"><input type="text" data-act="cfname" data-i="'+i+'" value="'+esc(f.name)+'" placeholder="欄位名稱" aria-label="欄位名稱"><input type="text" data-act="cfval" data-i="'+i+'" value="'+esc(f.value)+'" placeholder="內容" aria-label="欄位內容"><button class="btn small danger" data-act="cfdel" data-i="'+i+'">刪除</button></div>').join("")+'</div>':"")+
+    '<div><button class="btn small" data-act="cfadd">＋ 新增欄位</button></div></div>'+
+    (sample?'<h2>預覽（'+esc(sample.plate)+'）</h2><div class="card pre">'+esc(buildMsg(sample,d.text))+'</div>':"");
 }
 
 /* ---------- 彈窗 ---------- */
@@ -709,14 +872,16 @@ function renderModal(){
   const root=$("#modalRoot");
   if(!S.modal){root.innerHTML="";return}
   const v=S.vehicles.get(S.modal.id);if(!v){S.modal=null;root.innerHTML="";return}
+  if(document.getElementById("msgText")&&root.firstChild)return;
   const c=calc(v);
-  const keep=document.getElementById("msgText");
-  if(keep&&root.firstChild){return}
-  const pend=c.roundKey&&!(v.notified&&v.notified[c.roundKey])&&c.phase!=="done";
+  const pend=!v.companyCar&&c.roundKey&&!(v.notified&&v.notified[c.roundKey])&&c.phase!=="done";
+  const tid=S.modal.tplId||S.tplId;
   root.innerHTML='<div class="modal-bg" data-act="mclose-bg"><div class="modal" role="dialog" aria-label="通知訊息">'+
-    '<h2><span class="plate">'+esc(v.plate)+'</span> '+esc(v.driver||"（未填駕駛）")+'</h2>'+
-    '<textarea id="msgText" style="min-height:11rem">'+esc(buildMsg(v,S.tpl))+'</textarea>'+
-    '<div class="hint">可直接修改這則訊息，不會影響範本。</div>'+
+    '<div class="line"><span class="plate">'+esc(v.plate)+'</span><b class="name">'+esc(v.driver||"（未填駕駛）")+'</b></div>'+
+    (v.companyCar?'<div class="notice" style="background:var(--warn-bg);color:var(--warn)">這是公司車，通常不需要通知。</div>':"")+
+    '<label class="fld">使用範本<select id="msgTpl" data-act="mtpl">'+S.tpls.map(t=>'<option value="'+t.id+'"'+(t.id===tid?" selected":"")+'>'+esc(t.name)+'</option>').join("")+'</select></label>'+
+    '<textarea id="msgText" style="min-height:11rem">'+esc(buildMsg(v,tplById(tid).text))+'</textarea>'+
+    '<div class="hint">可直接修改這則訊息，不會影響範本。換範本會重新產生內容。</div>'+
     '<div class="row"><button class="btn" data-act="mclose">關閉</button><button class="btn" data-act="mcopy">複製訊息</button>'+
     (pend?'<button class="btn primary" data-act="mcopydone">複製並標記已通知</button>':"")+'</div></div></div>';
 }
@@ -726,15 +891,15 @@ async function copyText(text,srcEl){
 }
 
 /* ---------- 事件 ---------- */
-function markNotified(id,key,on){
-  return patch(id,{notified:{[key]:on?TODAY:false}});
-}
+function markNotified(id,key,on){patch(id,{notified:{[key]:on?TODAY:false}})}
+function newId(){return "t"+Date.now().toString(36)+Math.floor(Math.random()*99)}
 document.addEventListener("click",async e=>{
   const el=e.target.closest("[data-act]");if(!el)return;
   const act=el.dataset.act,id=el.dataset.id;
   if(act==="mclose-bg"){if(e.target===el){S.modal=null;renderModal()}return}
   if(act==="tab"){S.tab=id;S.q="";$("#q").value="";try{localStorage.setItem("vi_tab",id)}catch(x){}render();window.scrollTo(0,0)}
   else if(act==="co"){S.co=id;try{localStorage.setItem("vi_co",id)}catch(x){}render()}
+  else if(act==="tf"){S.tf=id;render()}
   else if(act==="fsup"){setFs(FS+2)}
   else if(act==="fsdown"){setFs(FS-2)}
   else if(act==="dprev"){S.viewDate=addDays(TODAY,-1);render()}
@@ -746,81 +911,122 @@ document.addEventListener("click",async e=>{
   else if(act==="mcopy"){await copyText($("#msgText").value,$("#msgText"))}
   else if(act==="mcopydone"){
     const v=S.vehicles.get(S.modal.id),c=calc(v);
-    if(await copyText($("#msgText").value,$("#msgText"))){await markNotified(v.plate,c.roundKey,true);S.modal=null;$("#modalRoot").innerHTML="";render()}
+    if(await copyText($("#msgText").value,$("#msgText"))){markNotified(v.plate,c.roundKey,true);S.modal=null;$("#modalRoot").innerHTML="";render()}
   }
   else if(act==="del"){
-    if(S.delArm===id){S.delArm=null;await removeDoc(id);toast("已刪除 "+id)}
+    if(S.delArm===id){S.delArm=null;S.vehicles.delete(id);saveLocal();render();toast("已刪除 "+id)}
     else{S.delArm=id;render();setTimeout(()=>{if(S.delArm===id){S.delArm=null;render()}},3500)}
   }
   else if(act==="pick"){const f=document.getElementById("fileIn");if(f&&e.target!==f)f.click()}
   else if(act==="fdel"){S.staged.splice(+el.dataset.i,1);render()}
   else if(act==="commit"){el.disabled=true;commitImport()}
+  else if(act==="copyunm"){await copyText(S.unmatched.map(u=>u.plate).join("\n"))}
+  else if(act==="clearunm"){S.unmatched=[];render()}
   else if(act==="bkexport"){
-    const blob=new Blob([JSON.stringify({app:"vehicle-inspection",v:1,vehicles:[...S.vehicles.values()],tpl:S.tpl},null,1)],{type:"application/json"});
-    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="驗車資料備份-"+TODAY+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    const blob=new Blob([JSON.stringify({app:"vehicle-inspection",v:3,vehicles:[...S.vehicles.values()],tpls:S.tpls,tplId:S.tplId,fields:S.fields},null,1)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="驗車資料備份-"+localToday()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   }
   else if(act==="bkpick"){document.getElementById("bkIn").click()}
   else if(act==="xlsexport"){
-    const rows=[["公司別","車號","駕駛","強制險","驗車日","驗車起日","驗車迄日","已投保強制險","已驗車"]];
-    [...S.vehicles.values()].sort((a,b)=>a.company.localeCompare(b.company)||a.inspectDate.localeCompare(b.inspectDate)).forEach(v=>{const c=calc(v);
-      rows.push([v.company,v.plate,v.driver,toRoc(v.insExpiry),toRoc(v.inspectDate),toRoc(c.start),toRoc(c.end),v.insuredDone?"是":"否",v.inspected?"是":"否"])});
+    const rows=[["公司別","車號","駕駛","公司車","保單起日","保單迄日","驗車日","驗車起日","驗車迄日","已投保強制險","已驗車"]];
+    [...S.vehicles.values()].sort((a,b)=>(a.company||"").localeCompare(b.company||"")||a.inspectDate.localeCompare(b.inspectDate)).forEach(v=>{const c=calc(v);
+      rows.push([v.company,v.plate,v.driver,v.companyCar?"是":"",toRoc(v.insStart),toRoc(v.insExpiry),toRoc(v.inspectDate),toRoc(c.start),toRoc(c.end),insured(v)?"是":"否",v.inspected?"是":"否"])});
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),"車輛總表");
-    XLSX.writeFile(wb,"驗車總表-"+TODAY+".xlsx");
+    XLSX.writeFile(wb,"驗車總表-"+localToday()+".xlsx");
   }
+  else if(act==="tpledit"){S.editId=id;S.tplDraft=null;render()}
+  else if(act==="tpladd"){const t={id:newId(),name:"新範本",text:"{駕駛} 您好，這裡是{公司}。\n車輛 {車號} 的驗車期間為 {起日} 至 {迄日}，請記得安排驗車。"};S.tpls.push(t);S.editId=t.id;S.tplDraft=null;saveLocal();render()}
   else if(act==="tplsave"){
-    const text=$("#tplText").value.trim()||DEFAULT_TPL;
-    try{ if(S.mode==="db")await db.doc("settings/template").set({text}); else{S.tpl=text;saveLocal()} S.tplDraft=null;S.tpl=text;render();toast("範本已儲存")}catch(x){writeErr(x)}
+    const d=curDraft();const t=tplById(d.id);
+    t.name=($("#tplName").value.trim())||"未命名範本";t.text=$("#tplText").value.trim()||t.text;S.tplDraft=null;saveLocal();render();toast("已儲存");
   }
-  else if(act==="tplreset"){S.tplDraft=DEFAULT_TPL;render()}
+  else if(act==="tpldef"){S.tplId=S.editId;saveLocal();render();toast("已設為預設範本")}
+  else if(act==="tpldup"){const t=tplById(S.editId);const n={id:newId(),name:t.name+" 複本",text:t.text};S.tpls.push(n);S.editId=n.id;S.tplDraft=null;saveLocal();render()}
+  else if(act==="tpldel"){
+    if(S.delArm==="tpl:"+S.editId){S.tpls=S.tpls.filter(t=>t.id!==S.editId);if(S.tplId===S.editId)S.tplId=S.tpls[0].id;S.editId=S.tpls[0].id;S.tplDraft=null;S.delArm=null;saveLocal();render();toast("已刪除範本")}
+    else{S.delArm="tpl:"+S.editId;toast("再按一次「刪除」確認");setTimeout(()=>{S.delArm=null},3500)}
+  }
+  else if(act==="fins"){
+    const ta=$("#tplText");if(!ta)return;
+    const f="{"+el.dataset.f+"}";ta.setRangeText(f,ta.selectionStart,ta.selectionEnd,"end");ta.focus();
+    curDraft().text=ta.value;
+  }
+  else if(act==="cfadd"){S.fields.push({name:"新欄位"+(S.fields.length+1),value:""});saveLocal();render()}
+  else if(act==="cfdel"){S.fields.splice(+el.dataset.i,1);saveLocal();render()}
   else if(act==="copylist"){
     const pend=[...S.vehicles.values()].filter(v=>(S.co==="all"||v.company===S.co)&&isPending(v));
     const lines=["【"+toRoc(TODAY)+" 待通知驗車名單】"];
     COMPANIES.forEach(co=>{const r=pend.filter(v=>v.company===co.id);if(!r.length)return;
-      lines.push("",co.id);r.forEach(v=>{const c=calc(v);lines.push(v.plate+" "+(v.driver||"（未填駕駛）")+" 驗車日"+toRoc(v.inspectDate)+(c.phase==="over"?"（逾期"+c.overdue+"天）":"")+(v.insuredDone?"":"（待投保）"))})});
+      lines.push("",co.id);r.forEach(v=>{const c=calc(v);lines.push(v.plate+" "+(v.driver||"（未填駕駛）")+" 驗車日"+toRoc(v.inspectDate)+(c.phase==="over"?"（逾期"+c.overdue+"天）":"")+(insured(v)?"":"（待投保）"))})});
     await copyText(lines.join("\n"));
   }
 });
 document.addEventListener("change",async e=>{
-  const el=e.target.closest("[data-act]");
-  if(e.target.id==="bkIn"){
-    const f=e.target.files[0];e.target.value="";if(!f)return;
+  const t=e.target;
+  if(t.id==="bkIn"){
+    const f=t.files[0];t.value="";if(!f)return;
     try{const j=JSON.parse(await f.text());
       if(!Array.isArray(j.vehicles))throw new Error("格式不符");
       S.vehicles=new Map(j.vehicles.filter(v=>v&&v.plate&&v.inspectDate).map(v=>[v.plate,v]));
-      if(j.tpl)S.tpl=j.tpl;saveLocal();S.importMsg="已還原 "+S.vehicles.size+" 筆資料。";render();toast("還原完成")
+      if(Array.isArray(j.tpls)&&j.tpls.length){S.tpls=j.tpls;S.tplId=j.tplId||j.tpls[0].id;S.editId=S.tplId}
+      else if(j.tpl)S.tpls[0].text=j.tpl;
+      if(Array.isArray(j.fields))S.fields=j.fields;
+      S.vehicles.forEach(v=>{if(typeof v.insOverride!=="boolean"&&v.insuredDone===true&&!v.insExpiry)v.insOverride=true});
+      saveLocal();S.importMsg="已還原 "+S.vehicles.size+" 筆資料。";render();toast("還原完成")
     }catch(x){toast("備份檔無法讀取")}
     return;
   }
-  if(e.target.id==="fileIn"){addFiles([...e.target.files]);e.target.value="";return}
-  if(!el)return;
+  if(t.id==="fileIn"){const fs=[...t.files];t.value="";addFiles(fs);return}
+  if(t.id==="viewDate"){
+    const x=t.value;
+    if(/^\d{4}-\d{2}-\d{2}$/.test(x)&&validIso(+x.slice(0,4),+x.slice(5,7),+x.slice(8,10))){S.viewDate=x;render()}
+    return;
+  }
+  const el=t.closest("[data-act]");if(!el)return;
   const act=el.dataset.act,id=el.dataset.id,v=id&&S.vehicles.get(id);
-  if(act==="vdate"){
-    const t=el.value;
-    if(/^\d{4}-\d{2}-\d{2}$/.test(t)&&validIso(+t.slice(0,4),+t.slice(5,7),+t.slice(8,10))){S.viewDate=t;render()}
+  if(act==="notify"&&v){markNotified(id,el.dataset.key,el.checked)}
+  else if(act==="ins"&&v){patch(id,{insOverride:el.checked})}
+  else if(act==="insp"&&v){patch(id,{inspected:el.checked})}
+  else if(act==="car"&&v){patch(id,{companyCar:el.checked})}
+  else if(act==="driver"&&v){const x=el.value.trim();if(x!==v.driver)patch(id,{driver:x});else if(pendingRender)render()}
+  else if(act==="istart"&&v){
+    const x=el.value.trim();
+    if(x===""){patch(id,{insStart:"",insExpiry:"",insOverride:undefined})}
+    else{const iso=parseDate(x);
+      if(!iso){toast("日期格式請輸入 115/2/3");el.value=toRoc(v.insStart)}
+      else patch(id,{insStart:iso,insExpiry:addMonths(iso,12),insOverride:undefined})}
   }
-  else if(act==="notify"&&v){await markNotified(id,el.dataset.key,el.checked)}
-  else if(act==="ins"&&v){await patch(id,{insuredDone:el.checked})}
-  else if(act==="insp"&&v){await patch(id,{inspected:el.checked})}
-  else if(act==="driver"&&v){const t=el.value.trim();if(t!==v.driver)await patch(id,{driver:t});else pendingRender&&render()}
-  else if(act==="exp"&&v){
-    const t=el.value.trim();
-    if(t===""){await patch(id,{insExpiry:"",insuredDone:false})}
-    else{const iso=parseDate(t);
-      if(!iso){toast("日期格式請輸入 116/12/7");el.value=toRoc(v.insExpiry)}
-      else await patch(id,{insExpiry:iso,insuredDone:iso>=v.inspectDate})}
+  else if(act==="sf"){S.sf=el.value;render()}
+  else if(act==="mtpl"){
+    const vv=S.vehicles.get(S.modal.id);S.modal.tplId=el.value;
+    $("#msgText").value=buildMsg(vv,tplById(el.value).text);
   }
+  else if(act==="confirm"){S.staged[+el.dataset.i].confirmed=el.checked;render()}
   else if(act==="fco"){S.staged[+el.dataset.i].company=el.value;render()}
+  else if(act==="cfname"||act==="cfval"){
+    const f=S.fields[+el.dataset.i];if(!f)return;
+    if(act==="cfname"){
+      const n=el.value.trim().replace(/[{}]/g,"");
+      if(!n||BUILTIN_FIELDS.includes(n)||S.fields.some((x,j)=>j!==+el.dataset.i&&x.name===n)){toast("欄位名稱不能空白或重複");el.value=f.name;return}
+      f.name=n;
+    }else f.value=el.value;
+    saveLocal();render();
+  }
 });
 document.addEventListener("focusout",()=>{setTimeout(()=>{if(pendingRender&&!typing())render()},0)});
-document.addEventListener("input",e=>{if(e.target.id==="tplText")S.tplDraft=e.target.value});
-document.addEventListener("submit",async e=>{
+document.addEventListener("input",e=>{
+  if(e.target.id==="tplText")curDraft().text=e.target.value;
+  if(e.target.id==="tplName")curDraft().name=e.target.value;
+});
+document.addEventListener("submit",e=>{
   if(e.target.id!=="addForm")return;e.preventDefault();
   const plate=$("#afPlate").value.trim().toUpperCase().replace(/\s/g,"");
-  const insp=parseDate($("#afInsp").value),exp=parseDate($("#afExp").value);
+  const insp=parseDate($("#afInsp").value),st=parseDate($("#afStart").value);
   if(!/^[A-Z0-9\-]{4,10}$/.test(plate)){toast("請輸入正確的車號");return}
   if(!insp){toast("驗車日格式請輸入 115/12/7");return}
-  const doc=mergeRow({plate,inspectDate:insp,company:$("#afCo").value,driver:$("#afDriver").value.trim(),insExpiry:exp,status:""},"",S.vehicles,makeIdx(S.vehicles));
-  try{await putDoc(doc.plate,doc);if(S.mode!=="db")saveLocal();toast("已新增 "+doc.plate);S.tab="all";render()}catch(x){writeErr(x)}
+  const drv=$("#afDriver").value.trim();
+  const doc=mergeRow({plate,inspectDate:insp,company:$("#afCo").value,driver:/公司車/.test(drv)?"":drv,companyCar:/公司車/.test(drv),insStart:st,insExpiry:st?addMonths(st,12):"",status:""},"",S.vehicles,makeIdx(S.vehicles));
+  S.vehicles.set(doc.plate,doc);saveLocal();toast("已新增 "+doc.plate);S.tab="all";render();
 });
 document.addEventListener("dragover",e=>{const d=e.target.closest("#drop");if(d){e.preventDefault();d.classList.add("over")}});
 document.addEventListener("dragleave",e=>{const d=e.target.closest("#drop");if(d)d.classList.remove("over")});
@@ -832,10 +1038,9 @@ document.addEventListener("keydown",e=>{
 $("#q").addEventListener("input",e=>{S.q=e.target.value;render()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
 
-window.__vi={parseDate,toRoc,addMonths,addDays,calc,buildMsg,diff,setToday:d=>{TODAY=d},
-  readFile,mergeRow,makeIdx,importStats,importCtx,S,mapCols};
+window.__vi={parseDate,toRoc,addMonths,addDays,calc,buildMsg,diff,insured,readFile,mergeRow,makeIdx,importStats,importCtx,S,mapCols,policyGroups,setToday:d=>{S.viewDate=d;render()}};
+loadLocal();
 render();
-init();
 })();
 </script>
 </body>
